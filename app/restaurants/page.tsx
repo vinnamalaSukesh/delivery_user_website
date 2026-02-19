@@ -3,154 +3,120 @@
 import api from "@/components/request"
 import { Restaurant } from "@/types/restaurant";
 import { useQuery } from "@tanstack/react-query"
-import { Clock, Leaf, MapPin, MoreHorizontal, Phone, Star, UtensilsCrossed } from "lucide-react";
+import { ArrowRight, Bike, Clock, Leaf, MapPin, MoreHorizontal, Phone, ShoppingBag, Star, Utensils, UtensilsCrossed } from "lucide-react";
 import Link from "next/link";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Switch } from "@/components/ui/switch";
+import { calculateDistance } from "@/lib/distanceCalculate";
 
-const RestaurantCard = ({ restaurant }: { restaurant: Restaurant }) => {
+const RestaurantCard = ({ restaurant, lat, lng }: { restaurant: Restaurant, lat?: number, lng?: number }) => {
   
-  const getStatusColor = (status: string) => {
-    switch (status.toLowerCase()) {
-      case 'active':
-        return 'bg-green-300 text-green-700 dark:bg-green-900 dark:text-green-400 border-green-200 dark:border-green-800';
-      case 'pending':
-        return 'bg-yellow-300 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-400 border-yellow-200 dark:border-yellow-800';
-      case 'suspended':
-        return 'bg-red-300 text-red-700 dark:bg-red-900 dark:text-red-400 border-red-200 dark:border-red-800';
-      default:
-        return 'bg-gray-300 text-gray-700 dark:bg-gray-800 dark:text-gray-400 border-gray-200 dark:border-gray-700';
-    }
-  };
-
   return (
-    <div className="group relative w-80 flex flex-col bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
+    <div className="group relative flex w-80 flex-col overflow-hidden rounded-2xl bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:bg-zinc-900 dark:border dark:border-zinc-800">
       
-      {/* <ImageCarousel images={restaurant.images} className="h-24 w-full">
-        <div className="absolute top-3 right-3 flex gap-2 pointer-events-auto">
-          <span className={`px-2.5 py-0.5 bg-gray-800 text-xs font-semibold rounded-full border uppercase tracking-wide ${getStatusColor(restaurant.status)}`}>
-            {restaurant.status}
-          </span>
-        </div>
-        {restaurant.is_pure_veg && (
-          <div className="absolute top-3 left-3 bg-white dark:bg-gray-900 p-1.5 rounded-full shadow-sm" title="Pure Veg">
-            <Leaf size={16} className="text-green-600 fill-green-100" />
-          </div>
-        )}
-      </ImageCarousel> */}
-      <div className="relative">
-        <Carousel>
-          <CarouselContent>
-            {restaurant.images.map((image, index) => (
-              <CarouselItem key={index}>
-                <div className="relative h-24 w-full">
-                  <img src={image} alt={`Restaurant Image ${index + 1}`} className="h-full w-full object-cover" />
-                  {index === 0 && (
-                    <div className="absolute top-3 right-3 flex gap-2 pointer-events-auto">
-                      <span className={`px-2.5 py-0.5 bg-gray-800 text-xs font-semibold rounded-full border uppercase tracking-wide ${getStatusColor(restaurant.status)}`}>{restaurant.status}</span>
-                    </div>
-                  )}
-                </div>
-              </CarouselItem>
-            ))}
+      <div className="relative h-60 w-full bg-gray-100 dark:bg-zinc-800">
+        <Carousel className="h-60 w-full">
+          <CarouselContent className="h-60 ml-0">
+            {restaurant.images.length > 0 ? (
+              restaurant.images.map((image, index) => (
+                <CarouselItem key={index} className="pl-0 h-full">
+                  <div className="relative h-full w-full">
+                    <img 
+                      src={image} 
+                      alt={restaurant.name} 
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" 
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                  </div>
+                </CarouselItem>
+              ))
+            ) : (
+              <div className="flex h-full items-center justify-center text-gray-400">
+                <Utensils size={32} />
+              </div>
+            )}
           </CarouselContent>
-          <CarouselPrevious />
-          <CarouselNext />
+          <div className="opacity-0 transition-opacity group-hover:opacity-100">
+            <CarouselPrevious className="left-2 bg-white/80 hover:bg-white text-zinc-800" />
+            <CarouselNext className="right-2 bg-white/80 hover:bg-white text-zinc-800" />
+          </div>
         </Carousel>
-        <div className="absolute top-3 right-3 flex gap-2 pointer-events-auto">
-          <span className={`px-2.5 py-0.5 bg-gray-800 text-xs font-semibold rounded-full border uppercase tracking-wide ${getStatusColor(restaurant.status)}`}>
-            {restaurant.status}
+
+        <div className="absolute top-3 right-3 z-10">
+          <span className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold backdrop-blur-md shadow-sm border ${
+            restaurant.is_open 
+              ? 'bg-white/90 text-green-700 border-green-200 dark:bg-green-900/80 dark:text-green-100 dark:border-green-700' 
+              : 'bg-white/90 text-red-600 border-red-200 dark:bg-red-900/80 dark:text-red-100 dark:border-red-700'
+          }`}>
+            <Clock size={12} className="stroke-[3px]" />
+            {restaurant.is_open ? 'Open' : 'Closed'}
           </span>
         </div>
+
         {restaurant.is_pure_veg && (
-          <div className="absolute top-3 left-3 bg-white dark:bg-gray-900 p-1.5 rounded-full shadow-sm" title="Pure Veg">
-            <Leaf size={16} className="text-green-600 fill-green-100" />
+          <div className="absolute top-3 left-3 z-10" title="Pure Veg">
+            <span className="flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-xs font-bold text-green-700 border border-green-200 shadow-sm dark:bg-green-900 dark:text-green-300 dark:border-green-700">
+              <Leaf size={12} className="fill-green-600 text-green-600" />
+              Pure Veg
+            </span>
           </div>
         )}
       </div>
 
-      {/* --- Card Body --- */}
-      <div className="p-5 flex-1 flex flex-col">
+      <div className="flex flex-1 flex-col p-4">
         
-        {/* Title & Rating */}
-        <div className="flex justify-between items-start mb-2">
-          <div>
-            <Link href={`/seller/restaurants/${restaurant?.restaurant_id}`} className="text-lg font-bold text-gray-900 dark:text-white leading-tight group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+        <div className="mb-1 flex items-start justify-between">
+          <Link href={`/restaurants/${restaurant.restaurant_id}`} className="block">
+            <h3 className="line-clamp-1 text-lg font-bold text-zinc-900 transition-colors group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-400">
               {restaurant.name}
-            </Link>
-            <div className="flex items-center gap-1 mt-1 text-sm text-gray-500 dark:text-gray-400">
-              <Star size={14} className="text-yellow-400 fill-yellow-400" />
-              <span className="font-medium text-gray-700 dark:text-gray-200">{restaurant.rating.toFixed(1)}</span>
-              <span className="text-xs">({restaurant.review_count} reviews)</span>
-            </div>
-          </div>
-          
-          {/* Open/Closed Indicator */}
-          <div className={`flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md border
-            ${restaurant.is_open 
-              ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800' 
-              : 'bg-gray-100 text-gray-500 border-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700'
-            }`}
-          >
-            <Clock size={12} />
-            {restaurant.is_open ? 'Open' : 'Closed'}
-          </div>
-        </div>
-
-        {/* Description */}
-        <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mb-4">
-          {restaurant.description || "No description available."}
-        </p>
-
-        {/* Details Grid */}
-        <div className="space-y-2 mt-auto">
-          <div className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-300">
-            <MapPin size={16} className="mt-0.5 text-brand-500 shrink-0" />
-            <span className="line-clamp-1 text-xs sm:text-sm">{restaurant.full_address}</span>
-          </div>
-          
-          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-            <Phone size={16} className="text-brand-500 shrink-0" />
-            <span className="text-xs sm:text-sm">{restaurant.contact_no}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* --- Footer (Stats & Actions) --- */}
-      <div className="bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-800 p-3 flex items-center justify-between text-xs sm:text-sm">
-        
-        {/* Features Icons */}
-        <div className="flex gap-3">
-            <div className={`flex items-center gap-1 ${restaurant.allow_table_booking ? 'text-brand-600 dark:text-brand-400' : 'text-gray-400'}`} title="Table Booking">
-                <UtensilsCrossed size={14} />
-                <span className="hidden sm:inline font-medium">Dining</span>
-            </div>
-            <div className={`flex items-center gap-1 ${restaurant.allow_take_away ? 'text-brand-600 dark:text-brand-400' : 'text-gray-400'}`} title="Takeaway">
-                <span className="font-bold text-lg leading-none">🥡</span>
-                <span className="hidden sm:inline font-medium">Pickup</span>
-            </div>
-        </div>
-
-        {/* Action Button */}
-        <div className="flex items-center gap-3">
-            {/* Commission display for Admins */}
-            <span className="text-gray-500 dark:text-gray-400 font-mono text-xs">
-              {restaurant.commission_rate}% Comm.
+            </h3>
+          </Link>
+          <div className="flex items-center gap-1 rounded-md bg-green-50 px-1.5 py-0.5 dark:bg-green-900/30">
+            <Star size={12} className="fill-green-600 text-green-600 dark:text-green-400 dark:fill-green-400" />
+            <span className="text-sm font-bold text-green-700 dark:text-green-400">
+              {restaurant.rating.toFixed(1)}
             </span>
-            
-            <button className="p-2 hover:bg-white dark:hover:bg-gray-700 rounded-full text-gray-500 dark:text-gray-400 transition-colors shadow-sm border border-transparent hover:border-gray-200 dark:hover:border-gray-600">
-              <MoreHorizontal size={18} />
-            </button>
+            <span className="text-[10px] text-zinc-400">
+              ({restaurant.review_count})
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-auto flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-800">
+          <div className="flex gap-3 text-zinc-400">
+            {restaurant.allow_take_away && (
+              <div className="group/icon flex flex-col items-center gap-0.5" title="Takeaway Available">
+                <ShoppingBag size={18} className="text-zinc-600 dark:text-zinc-300" />
+              </div>
+            )}
+            {restaurant.allow_table_booking && (
+              <div className="group/icon flex flex-col items-center gap-0.5" title="Dine-in Available">
+                <Utensils size={18} className="text-zinc-600 dark:text-zinc-300" />
+              </div>
+            )}
+            {lat && lng && (
+              <span>{calculateDistance(lat, lng, restaurant.location_coordinates[1], restaurant.location_coordinates[0])} km away</span>
+            )}
+          </div>
+
+          {/* View Menu Button */}
+          <Link 
+            href={`/restaurants/${restaurant.restaurant_id}`} 
+            className="flex items-center gap-1 text-sm font-bold text-brand-600 transition-all hover:gap-2 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
+          >
+            View Menu <ArrowRight size={16} />
+          </Link>
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
+
 
 const SwitchComponent = ({ label, checked, onCheckedChange }: { label: string, checked: boolean, onCheckedChange: (checked: boolean) => void }) => (
-  <div className="flex items-center gap-2">
+  <div className="flex flex-col-reverse md:flex-row items-start gap-2">
     <Switch checked={checked} onCheckedChange={onCheckedChange} />
     <span className="text-sm text-gray-700 dark:text-gray-300">{label}</span>
   </div>
@@ -159,9 +125,10 @@ const SwitchComponent = ({ label, checked, onCheckedChange }: { label: string, c
 function Page() {
   const searchParams = useSearchParams() 
   const [filters, setFilters] = useState<
-    { type: string; is_veg: boolean; is_open: boolean; latitude: number | null; longitude: number | null }
-    >({ type: searchParams.get('type') || 'all', is_veg: false, is_open: false, latitude: null, longitude: null })
-    
+    { type: string; is_pure_veg: boolean; is_open: boolean; latitude: number | null; longitude: number | null }
+    >({ type: searchParams.get('type') || 'all', is_pure_veg: false, is_open: false, latitude: null, longitude: null })
+  const [error, setError] = useState<string | null>(null)
+
   const { data: restaurants } = useQuery({
       queryKey: ['restaurants', filters],
       queryFn: async () => {
@@ -183,24 +150,35 @@ function Page() {
         },
         (error) => {
           console.error("Error getting location:", error);
+          setError(error.message)
         }
       );
     } else {
       console.log("Geolocation is not supported by this browser.");
     }
   }, []); 
+
+  if(error){
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-red-100 text-red-700 px-4 py-2 rounded-md">
+          Error fetching location: {error}
+        </div>
+      </div>
+    )
+  }
   return (
-    <div className="min-h-screen pt-[12vh] px-4">
+    <div className="min-h-screen pt-[12vh] px-8">
       <h1 className="text-2xl font-bold mb-6">Restaurants</h1>
       <div className="flex items-center gap-6 mb-8">
-        <SwitchComponent label="Vegetarian Only" checked={filters.is_veg} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, is_veg: checked }))} />
-        <SwitchComponent label="Takeaway" checked={filters.type === 'takeaway'} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, type: checked ? 'takeaway' : 'all' }))} />
+        <SwitchComponent label="Veg Only" checked={filters.is_pure_veg} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, is_pure_veg: checked }))} />
+        <SwitchComponent label="Take away" checked={filters.type === 'takeaway'} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, type: checked ? 'takeaway' : 'all' }))} />
         <SwitchComponent label="Dine In" checked={filters.type === 'reservation'} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, type: checked ? 'reservation' : 'all' }))} />
         <SwitchComponent label="Open Now" checked={filters.is_open} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, is_open: checked }))} />
       </div>
       <div className="flex flex-wrap items-start justify-start gap-6">
         {restaurants?.map((restaurant: Restaurant) => (
-          <RestaurantCard key={restaurant.restaurant_id} restaurant={restaurant} />
+          <RestaurantCard key={restaurant.restaurant_id} restaurant={restaurant} lat={filters.latitude || undefined} lng={filters.longitude || undefined} />
         ))}
       </div>
     </div>

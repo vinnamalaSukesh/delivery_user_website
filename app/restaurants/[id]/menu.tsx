@@ -1,19 +1,35 @@
 'use client'
 
 import api from "@/components/request"
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faLeaf, faEgg, faFire, faImage, faBan } from "@fortawesome/free-solid-svg-icons"
-import { useState } from "react"
-import ProductDialog from "@/components/menu/dialog"
-import { ChevronDown, Filter, X, Search } from "lucide-react"
+import { faLeaf, faEgg, faFire, faImage, faBan, faTimes } from "@fortawesome/free-solid-svg-icons"
+import { useState, useEffect, useMemo } from "react"
+import { SlidersHorizontal, ShoppingBag, Plus, X, Minus } from "lucide-react"
+import FilterContent from "./filters"
+import { useCartStore } from "@/store/cart"
+import { AddonGroup, Cart, CartItem } from "@/types/cart"
+import VariantSelectionModal from "@/components/variantSelectionModal"
+
+interface Categories {
+    _id: string;
+    name: string;
+}
+interface FilterState {
+    search: string;
+    is_veg: boolean;
+    is_contains_egg: boolean;
+    in_stock: boolean;
+    selected_categories: string[];
+    spice_levels: string[];
+    min_price: number;
+    max_price: number;
+}
 
 const SpiceIndicator = ({ level }: { level: string }) => {
     if (!level || level === 'NONE') return null;
-    
     const count = level === 'HIGH' ? 3 : level === 'MEDIUM' ? 2 : 1;
     const color = level === 'HIGH' ? 'text-red-600' : 'text-orange-500';
-    
     return (
         <div className="flex gap-0.5" title={`Spice Level: ${level}`}>
             {Array.from({ length: count }).map((_, i) => (
@@ -24,150 +40,44 @@ const SpiceIndicator = ({ level }: { level: string }) => {
 };
 
 const DietBadge = ({ isVeg, hasEgg }: { isVeg: boolean, hasEgg: boolean }) => {
-    if (hasEgg) {
-        return (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800 border border-yellow-200">
-                <FontAwesomeIcon icon={faEgg} className="mr-1 w-3 h-3" /> Contains Egg
-            </span>
-        );
-    }
-    if (isVeg) {
-        return (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 border border-green-200">
-                <FontAwesomeIcon icon={faLeaf} className="mr-1 w-3 h-3" /> Veg
-            </span>
-        );
-    }
-    // Non-Veg fallback
-    return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 border border-red-200">
-            <FontAwesomeIcon icon={faLeaf} className="mr-1 w-3 h-3" /> Non-Veg
-        </span>
-    );
+    if (hasEgg) return <span className="text-[10px] md:text-xs font-bold text-yellow-600 bg-yellow-100 px-2 py-0.5 rounded border border-yellow-200"><FontAwesomeIcon icon={faEgg} /> Egg</span>;
+    if (isVeg) return <span className="text-[10px] md:text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded border border-green-200"><FontAwesomeIcon icon={faLeaf} /> Veg</span>;
+    return <span className="text-[10px] md:text-xs font-bold text-red-600 bg-red-100 px-2 py-0.5 rounded border border-red-200"><FontAwesomeIcon icon={faLeaf} /> Non-Veg</span>;
 };
 
-interface Categories{
-    _id: string;
-    name: string;
-}
-
-interface FilterState {
-    search: string;
-    is_veg: boolean;
-    is_contains_egg: boolean;
-    in_stock: boolean;
-    selected_categories: string[];
-    spice_level: string;
-}
-
-function MenuFilters({ filters, setFilters }: { filters: FilterState, setFilters: React.Dispatch<React.SetStateAction<FilterState>> }) {
-    const [isFilterVisible, setIsFilterVisible] = useState(false);
-    const {data: categories} = useQuery<Categories[]>({
-        queryKey: ['menu-categories'],
-        queryFn: async () => {
-            const res = await api.get('/food/menu_categories/');
-            if (res.status === 200) {
-                return res.data
-            }
-        }
-    })
-    return (
-        <div className="mt-8 flex flex-col gap-4">
-            <div className="flex flex-wrap items-center gap-3">
-            
-            <div className="relative flex-1 min-w-[300px]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                <input 
-                type="text"
-                placeholder="Search by item name..."
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white focus:ring-2 focus:ring-teal-500 transition-all outline-none"
-                onChange={(e) => setFilters({...filters, search: e.target.value})}
-                />
-            </div>
-
-            <button 
-                onClick={() => setFilters({...filters, in_stock: !filters.in_stock})}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-2 ${
-                filters.in_stock 
-                ? 'bg-teal-500 border-teal-500 text-white' 
-                : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
-                }`}
-            >
-                In Stock Only
-            </button>
-
-            <button 
-                onClick={() => setFilters({...filters, is_veg: !filters.is_veg})}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-2 ${
-                filters.is_veg 
-                ? 'bg-green-600 border-green-600 text-white' 
-                : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
-                }`}
-            >
-                <div className={`w-2 h-2 rounded-full ${filters.is_veg ? 'bg-white' : 'bg-green-600'}`} />
-                Veg Only
-            </button>
-
-            <button 
-                onClick={() => setIsFilterVisible(!isFilterVisible)}
-                className="px-4 py-2.5 bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-slate-700 transition-all"
-            >
-                <Filter size={14} />
-                More Filters
-                <ChevronDown size={14} className={isFilterVisible ? "rotate-180" : ""} />
-            </button>
-
-            <button 
-                onClick={() => setFilters({ search: "", is_veg: false, is_contains_egg: false, in_stock: false, selected_categories: [], spice_level: 'none' })}
-                className="p-2.5 text-slate-500 hover:text-white transition-colors"
-            >
-                <X size={18} />
-            </button>
-            </div>
-
-            {isFilterVisible && (
-            <div className="p-6 bg-slate-900/50 border border-slate-800 rounded-2xl grid grid-cols-1 md:grid-cols-3 gap-6 animate-in fade-in slide-in-from-top-2">
-                <div>
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-2">Spice Intensity</label>
-                <select 
-                    className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs text-white"
-                    onChange={(e) => setFilters({...filters, spice_level: e.target.value})}
-                >
-                    <option value="none">All Levels</option>
-                    <option value="mild">Mild</option>
-                    <option value="medium">Medium</option>
-                    <option value="hot">Hot</option>
-                </select>
-                </div>
-                <div>
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-2">Categories</label>
-                <select 
-                    className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs text-white"
-                    onChange={(e) => setFilters({...filters, selected_categories: [e.target.value]})}
-                >
-                    {categories?.map((category: { _id: string; name: string }) => (
-                    <option key={category._id} value={category._id}>{category.name}</option>
-                    ))}
-                </select>
-                </div>
-            </div>
-            )}
-        </div>
-    )
-}
-
-const MenuCard = ({ item }: { item: any }) => {
+const MenuCard = ({ 
+    item, 
+    cartItem,
+    onUpdateCart,
+    onSelectVariant
+}: { 
+    item: any, 
+    cartItem: CartItem | undefined,
+    onUpdateCart: (item: any, quantity: number, variant?: any, addons?: AddonGroup[]) => void,
+    onSelectVariant: (item: any) => void,
+}) => {
     const mainImage = item.images && item.images.length > 0 ? item.images[0] : null;
-    const [openMenuDialog, setOpenMenuDialog] = useState(false)
-    
+    const price = item.min_price || 250;
+    const quantity = cartItem?.quantity || 0;
+
+    const handleAddClick = () => {
+        const defaultVariant = item.variants && item.variants[0];
+        if (item.variants?.length === 1 && (!defaultVariant.addon_groups || defaultVariant.addon_groups.length === 0)) {
+            onUpdateCart(item, 1, defaultVariant, []);
+        } else {
+            onSelectVariant(item);
+        }
+    };
+
     return (
         <div className={`
-            group flex flex-col w-75 bg-white dark:bg-slate-800 
-            border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden 
-            hover:shadow-lg transition-all duration-300
-            ${!item.is_available ? 'opacity-60 grayscale' : ''}
+            group flex flex-row w-full max-w-full bg-white dark:bg-slate-900 
+            border border-gray-100 dark:border-gray-800 rounded-xl md:rounded-2xl overflow-hidden 
+            hover:shadow-lg dark:hover:shadow-slate-800/50 hover:border-brand-200 dark:hover:border-brand-900
+            transition-all duration-300 relative
+            ${!item.is_available ? 'opacity-70 grayscale' : ''}
         `}>
-            <div className="relative w-full h-40 flex-shrink-0 bg-gray-100 dark:bg-slate-700">
+            <div className="w-28 md:w-44 shrink-0 relative bg-gray-100 dark:bg-slate-800">
                 {mainImage ? (
                     <img 
                         src={mainImage} 
@@ -175,80 +85,201 @@ const MenuCard = ({ item }: { item: any }) => {
                         className="w-full h-full object-cover"
                     />
                 ) : (
-                    <div className="w-full h-full flex items-center justify-center text-gray-400">
-                        <FontAwesomeIcon icon={faImage} className="w-8 h-8" />
+                    <div className="w-full h-full flex items-center justify-center text-gray-300">
+                        <FontAwesomeIcon icon={faImage} className="w-6 h-6 md:w-8 md:h-8" />
                     </div>
                 )}
-                
                 {!item.is_available && (
-                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                        <span className="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                    <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-center p-1">
+                        <span className="text-white text-[10px] md:text-xs font-bold uppercase tracking-wider border border-white/50 px-2 py-1 rounded">
                             Sold Out
                         </span>
                     </div>
                 )}
             </div>
 
-            {/* Content Section */}
-            <div className="p-4 flex flex-col flex-1 justify-between">
+            <div className="flex-1 p-3 md:p-4 flex flex-col justify-between min-w-0">
                 <div>
-                    <div className="flex justify-between items-start mb-2">
-                        <div>
-                            <button onClick={()=> setOpenMenuDialog(true)}
-                             className="text-lg font-bold text-gray-900 dark:text-white group-hover:text-brand-600 transition-colors">
-                                {item.name}
-                            </button>
-                            <div className="flex flex-wrap gap-2 mt-1.5 mb-2">
-                                <DietBadge isVeg={item.is_veg} hasEgg={item.is_contains_egg} />
-                                <SpiceIndicator level={item.spice_level} />
-                            </div>
+                    <div className="flex justify-between items-start gap-2 mb-1">
+                        <h3 className="text-sm md:text-lg font-bold text-gray-900 dark:text-white leading-tight group-hover:text-brand-600 transition-colors line-clamp-1">
+                            {item.name}
+                        </h3>
+                        <div className="shrink-0 pt-1">
+                             <SpiceIndicator level={item.spice_level} />
                         </div>
                     </div>
                     
-                    <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                    <div className="mb-2">
+                         <DietBadge isVeg={item.is_veg} hasEgg={item.is_contains_egg} />
+                    </div>
+
+                    <p className="text-xs md:text-sm text-gray-500 dark:text-gray-400 line-clamp-2 leading-relaxed">
                         {item.description}
                     </p>
                 </div>
-                
-                {/* Footer / Action Area */}
-                <div className="mt-4 flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-700">
-                     {/* Note: Price is typically in variants, but showing placeholder or 'View' */}
-                    <span className="text-xs text-gray-400 font-mono">
-                        {/* If you had a base price, render it here, e.g. ${item.price} */}
-                        Customizable
+
+                <div className="mt-3 flex items-center justify-between">
+                    <span className="text-sm md:text-base text-gray-900 dark:text-gray-100 font-bold">
+                        ₹{price}
                     </span>
-                    
-                    <button 
-                        disabled={!item.is_available}
-                        className={`
-                            px-4 py-1.5 rounded-lg text-sm font-medium transition-colors
-                            ${!item.is_available 
-                                ? 'bg-gray-200 text-gray-400 cursor-not-allowed' 
-                                : 'bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-900/30 dark:text-brand-300 dark:hover:bg-brand-900/50'
-                            }
-                        `}
-                    >
-                        {item.is_available ? 'View Options' : 'Unavailable'}
-                    </button>
+
+                    {item.is_available ? (
+                        quantity > 0 ? (
+                            <div className="flex items-center gap-1 bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm font-bold">
+                                <button 
+                                    onClick={() => onUpdateCart(item, quantity - 1)}
+                                    className="px-3 py-1.5 md:px-4 text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-700 rounded-l-lg"
+                                >
+                                    <Minus className="w-3 h-3 md:w-4 md:h-4" />
+                                </button>
+                                <span className="px-2 text-sm md:text-base">{quantity}</span>
+                                <button 
+                                    onClick={() => onUpdateCart(item, quantity + 1)}
+                                    className="px-3 py-1.5 md:px-4 text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-700 rounded-r-lg"
+                                >
+                                    <Plus className="w-3 h-3 md:w-4 md:h-4" />
+                                </button>
+                            </div>
+                        ) : (
+                            <button 
+                                onClick={handleAddClick}
+                                className="flex items-center gap-1 bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 border border-gray-200 dark:border-gray-700 hover:bg-brand-50 dark:hover:bg-slate-700 px-3 py-1.5 md:px-4 rounded-lg shadow-sm text-xs md:text-sm font-bold uppercase transition-all"
+                            >
+                                Add <Plus className="w-3 h-3 md:w-4 md:h-4" />
+                            </button>
+                        )
+                    ) : (
+                        <span className="text-xs text-gray-400 font-medium cursor-not-allowed">
+                            Unavailable
+                        </span>
+                    )}
                 </div>
             </div>
-            {openMenuDialog && <ProductDialog restaurant_id={item.restaurant_id} onClose={() => setOpenMenuDialog(false)} mode="edit" menu={item}/>}
         </div>
     )
 }
 
-function Menu({restaurant_id}: { restaurant_id: string }) {
-    const [openMenuDialog, setOpenMenuDialog] = useState(false)
+const MenuSection = ({ section, cartItemsMap, onUpdateCart, onSelectVariant }: { section: any, cartItemsMap: Record<string, CartItem> | undefined, onUpdateCart: (item: any, quantity: number, variant?: any, addons?: any[]) => void, onSelectVariant: (item: any) => void }) => {
+    return (
+        <div>
+            <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-4">{section.name}</h2>
+            <div className="flex flex-col gap-4">
+                {section.items?.map((item: any) => (
+                    <MenuCard 
+                        key={item._id} 
+                        item={item}
+                        cartItem={cartItemsMap?.[item._id]}
+                        onUpdateCart={onUpdateCart}
+                        onSelectVariant={onSelectVariant}
+                    />
+                ))}
+            </div>
+        </div>
+    );
+}
 
-    const [filters, setFilters] = useState<FilterState>({
+function Menu({restaurant_id}: { restaurant_id: string }) {
+    const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+    const [isVariantModalOpen, setIsVariantModalOpen] = useState(false);
+    const [selectedMenuItem, setSelectedMenuItem] = useState<any | null>(null);
+
+    const queryClient = useQueryClient();
+    const { cart, setCart } = useCartStore();
+
+    const handleOpenVariantModal = (item: any) => {
+        setSelectedMenuItem(item);
+        setIsVariantModalOpen(true);
+    };
+    
+    const handleCloseVariantModal = () => {
+        setSelectedMenuItem(null);
+        setIsVariantModalOpen(false);
+    };
+
+    const initialFilters: FilterState = {
         search: "",
         is_veg: false,
         is_contains_egg: false,
         in_stock: false,
         selected_categories: [],
-        spice_level: 'none'
+        spice_levels: [],
+        min_price: 0,
+        max_price: 2000
+    };
+
+    const { data: cartData, isLoading: isCartLoading } = useQuery<Cart>({
+        queryKey: ['get-cart', 'food'],
+        queryFn: async () => {
+            const res = await api.get('/cart/food');
+            return res.status === 200 ? res.data : null;
+        }
     });
+
+    useEffect(() => {
+        if (cartData) {
+            setCart(cartData);
+        }
+    }, [cartData, setCart]);
+
+    const updateCartMutation = useMutation({
+        mutationFn: (updatedItems: CartItem[]) => api.put('/cart/food/update', { items: updatedItems }),
+        onSuccess: (data) => {
+            setCart(data.data);
+            queryClient.invalidateQueries({queryKey: ['get-cart', 'food']});
+        },
+            onError: (error) => {
+            console.error('Failed to update cart:', error);
+        }
+    });
+
+    const handleUpdateCart = (item: any, quantity: number, variant?: any, addons?: AddonGroup[]) => {
+        const currentItems = cart?.items || [];
+        let updatedItems: CartItem[];
     
+        const existingItemIndex = currentItems.findIndex(cartItem => cartItem.item === item._id && JSON.stringify(cartItem.metadata?.variant) === JSON.stringify(variant?.name));
+    
+        if (existingItemIndex > -1) {
+            if (quantity === 0) {
+                updatedItems = currentItems.filter((_, index) => index !== existingItemIndex);
+            } else {
+                updatedItems = currentItems.map((cartItem, index) =>
+                    index === existingItemIndex ? { ...cartItem, quantity } : cartItem
+                );
+            }
+        } else if (quantity > 0) {
+            const variantPrice = variant.discount_price || variant.price;
+            const addonsPrice = addons?.reduce((total: number, addon: AddonGroup) => total + addon.addons.reduce((sum, a) => sum + a.price, 0), 0) || 0;
+            
+            const newItem: CartItem = {
+                store: restaurant_id,
+                item: item._id,
+                name: item.name,
+                price: variantPrice + addonsPrice,
+                quantity: quantity,
+                addons: addons || [],
+                metadata: {
+                    variant: variant?.name,
+                }
+            };
+            updatedItems = [...currentItems, newItem];
+        } else {
+            return;
+        }
+    
+        updateCartMutation.mutate(updatedItems);
+    };
+
+    const [filters, setFilters] = useState<FilterState>(initialFilters);
+    const isFilterActive = filters.search || filters.is_veg || filters.selected_categories.length > 0 || filters.spice_levels.length > 0;
+
+    const {data: categories} = useQuery<Categories[]>({
+        queryKey: ['menu-categories'],
+        queryFn: async () => {
+            const res = await api.get('/food/menu_categories/');
+            return res.status === 200 ? res.data : [];
+        }
+    });
+
     const { data: menu, isLoading, isError } = useQuery({
         queryKey: ['restaurant-menu', restaurant_id, filters],
         queryFn: async () => {
@@ -257,44 +288,173 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
         }
     })
 
+    const groupedMenu = useMemo(() => {
+        if (!menu || !categories) return [];
+    
+        const categoryMap = new Map(categories.map(c => [c._id, c.name]));
+        
+        const sections: Record<string, any[]> = {};
+    
+        menu.forEach((item: any) => {
+            const categoryId = item.category?.id;
+            const categoryName = categoryId ? categoryMap.get(categoryId) : 'Other';
+    
+            if (!categoryName) {
+                if (!sections['Other']) {
+                    sections['Other'] = [];
+                }
+                sections['Other'].push(item);
+                return;
+            }
+    
+            if (!sections[categoryName]) {
+                sections[categoryName] = [];
+            }
+            sections[categoryName].push(item);
+        });
+    
+        return Object.entries(sections).map(([name, items]) => ({
+            _id: categories?.find(c => c.name === name)?._id || name, 
+            name,
+            items
+        }));
+    }, [menu, categories]);
+
+    useEffect(() => {
+        document.body.style.overflow = isMobileFilterOpen || isVariantModalOpen ? 'hidden' : 'unset';
+        return () => { document.body.style.overflow = 'unset'; }
+    }, [isMobileFilterOpen, isVariantModalOpen]);
+
+    const handleFilterChange = (updatedFilters: Partial<FilterState>) => {
+        setFilters(prev => ({ ...prev, ...updatedFilters }));
+    }
+
+    const cartItemsMap = cart?.items?.reduce((acc, item) => {
+        acc[item.item] = item;
+        return acc;
+    }, {} as Record<string, CartItem>);
+
     return (
-        <div className="container mx-auto px-4 py-8">
-            <div className="flex items-center justify-between w-full">
-                <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">Full Menu</h2> 
-                <button onClick={() => setOpenMenuDialog(true)} className="mb-4 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors">
-                    Add New Menu Item
-                </button>
-            </div>
-            <div className="flex flex-col items-start justify-between gap-5">
-                <MenuFilters filters={filters} setFilters={setFilters} />
-                <div className="flex flex-wrap items-start justify-start gap-6">
-                    {menu?.map((item: any, index: number) => (
-                        <MenuCard key={item._id || index} item={item} />
-                    ))}
+        <div className="relative w-full bg-gray-50 dark:bg-slate-950">
+            <div className="container mx-auto px-0 md:px-6 lg:px-8 py-4 md:py-8 w-full">
+                
+                {/* Mobile Filter Button - This was missing and needed for mobile usage */}
+                <div className="md:hidden flex justify-end px-4 mb-4">
+                    <button 
+                        onClick={() => setIsMobileFilterOpen(true)}
+                        className="flex items-center gap-2 bg-slate-900 text-white dark:bg-brand-600 px-4 py-2.5 rounded-full shadow-lg text-sm font-bold"
+                    >
+                        <SlidersHorizontal className="w-4 h-4" />
+                        Filters
+                        {isFilterActive && (
+                            <span className="w-2 h-2 rounded-full bg-brand-400 dark:bg-white animate-pulse" />
+                        )}
+                    </button>
+                </div>
+
+                <div className="flex items-start justify-center w-full gap-5">
+                    
+                    {/* Sticky Sidebar (Desktop) */}
+                    <aside className="hidden md:block md:w-80 lg:w-100 sticky top-24 shrink-0 overflow-y-auto custom-scrollbar max-h-[calc(100vh-100px)]">
+                        <FilterContent 
+                            restaurantId={restaurant_id} 
+                            filters={filters} 
+                            onFilterChange={handleFilterChange} 
+                            categories={categories} 
+                        />
+                    </aside>
+
+                    {/* Main Content Area - FIXED CLASSES HERE */}
+                    <main className="flex-1 w-full min-w-0 px-4 md:px-0">
+                        <div className="mb-6 flex items-end justify-between">
+                            <div>
+                                <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">
+                                    Recommended for you
+                                </h2>
+                                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                    {menu ? `${menu.length} delicious options` : 'Loading menu...'}
+                                </p>
+                            </div>
+                        </div>
+
+                        {(isLoading || isCartLoading) ? (
+                            <div className="grid grid-cols-1 gap-4 animate-pulse">
+                                {[1, 2, 3, 4].map((i) => (
+                                    <div key={i} className="flex h-32 md:h-40 bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-gray-800"></div>
+                                ))}
+                            </div>
+                        ) : isError ? (
+                            <div className="flex flex-col items-center justify-center py-20 text-gray-400 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-gray-200 dark:border-gray-800">
+                                <FontAwesomeIcon icon={faBan} className="w-12 h-12 mb-4 opacity-50" />
+                                <p>We couldn't load the menu.</p>
+                            </div>
+                        ) : menu && menu.length === 0 ? (
+                            <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-gray-200 dark:border-gray-800">
+                                <ShoppingBag className="w-16 h-16 text-gray-200 dark:text-gray-700 mb-4" />
+                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">No items found</h3>
+                                <p className="text-gray-500 font-medium mb-6">Try adjusting your filters to find what you're looking for.</p>
+                                <button 
+                                     onClick={() => setFilters(initialFilters)}
+                                     className="px-6 py-2 bg-brand-600 text-white rounded-lg font-bold text-sm hover:bg-brand-700 transition-colors"
+                                >
+                                    Clear Filters
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="flex flex-col gap-8">
+                                {groupedMenu?.map((section: any) => (
+                                    <MenuSection 
+                                        key={section._id}
+                                        section={section}
+                                        cartItemsMap={cartItemsMap}
+                                        onUpdateCart={handleUpdateCart}
+                                        onSelectVariant={handleOpenVariantModal}
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </main>
                 </div>
             </div>
-            
-            {isLoading &&
-            <div className="flex flex-wrap items-start justify-start gap-6 p-4 animate-pulse">
-                {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="h-40 bg-gray-200 dark:bg-slate-800 rounded-xl"></div>
-                ))}
-            </div>
-            }
 
-            {isError &&
-            <div className="text-center py-10 text-red-500">
-                <FontAwesomeIcon icon={faBan} className="w-10 h-10 mb-2" />
-                <p>Failed to load menu.</p>
-             </div>
-            }
-            
-            {menu && menu.length === 0 && (
-                <div className="text-center py-12 text-gray-500">
-                    <p>No menu items available at this time.</p>
+            {/* Mobile Filter Modal */}
+            {isMobileFilterOpen && (
+                <div className="fixed inset-0 z-50 md:hidden flex items-end justify-center sm:items-center">
+                    <div 
+                        className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+                        onClick={() => setIsMobileFilterOpen(false)}
+                    />
+                    
+                    <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl p-6 h-[85vh] sm:h-auto sm:max-h-[85vh] flex flex-col shadow-2xl animate-in slide-in-from-bottom-full duration-300">
+                        <div className="flex items-center justify-between mb-6 shrink-0">
+                            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Filter Menu</h2>
+                            <button 
+                                onClick={() => setIsMobileFilterOpen(false)}
+                                className="p-2 bg-gray-100 dark:bg-slate-800 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-200 transition-colors"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+                            <FilterContent 
+                                restaurantId={restaurant_id} 
+                                filters={filters} 
+                                onFilterChange={handleFilterChange} 
+                                categories={categories} 
+                            />
+                        </div>
+                    </div>
                 </div>
             )}
-            {openMenuDialog && <ProductDialog restaurant_id={menu?.restaurant?.id} onClose={() => setOpenMenuDialog(false)} mode="add" />}
+
+            {isVariantModalOpen && selectedMenuItem && (
+                <VariantSelectionModal 
+                    item={selectedMenuItem}
+                    onClose={handleCloseVariantModal}
+                    onAddToCart={handleUpdateCart}
+                />
+            )}
         </div>
     )
 }

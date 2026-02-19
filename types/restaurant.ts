@@ -21,6 +21,7 @@ export interface Restaurant {
   rating: number;
   review_count: number;
   images: string[];
+  location_coordinates: [number, number];
 }
 export interface RestaurantDetail {
     restaurant_id: string

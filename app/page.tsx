@@ -1,101 +1,206 @@
 "use client";
 
-import React from "react";
-import Lottie from "lottie-react";
+import { useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faMotorcycle, faBagShopping, faUtensils, faArrowRight } from "@fortawesome/free-solid-svg-icons";
-
-import deliveryAnimation from "../public/delivery.json"; 
+import { faMotorcycle, faBagShopping, faUtensils, faArrowRight, faSearch, faHamburger, faPizzaSlice, faIceCream, faCoffee } from "@fortawesome/free-solid-svg-icons";
+import { LandingPageHeader } from "@/components/header";
 
 export default function Home() {
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [offset, setOffset] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => setOffset(window.scrollY);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const categories = [
+    { name: "All", icon: null },
+    { name: "Burger", icon: faHamburger },
+    { name: "Pizza", icon: faPizzaSlice },
+    { name: "Dessert", icon: faIceCream },
+    { name: "Coffee", icon: faCoffee },
+  ];
+
   return (
-    <div className="min-h-screen w-full bg-brand-50 font-sans dark:bg-black overflow-x-hidden">
-      
-      <div className="relative h-[85vh] w-full overflow-hidden bg-gradient-to-br from-brand-50 via-white to-brand-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
+    <div className="min-h-screen w-full bg-brand-50/50 font-sans text-zinc-800 dark:bg-black dark:text-gray-100 selection:bg-brand-500 selection:text-white overflow-x-hidden">
+      <LandingPageHeader />
+      <div className="relative w-full pt-24 pb-20 px-4 md:pt-36 md:pb-32 overflow-hidden">
         
-        <div className="absolute top-0 left-0 h-[50vh] w-[50vh] rounded-full bg-brand-400/20 blur-[80px] filter" />
-        <div className="absolute bottom-0 right-0 h-[40vh] w-[40vh] rounded-full bg-brand-600/10 blur-[80px] filter" />
-
-        <div className="absolute left-[-10%] top-[10%] z-10 w-[45vw] md:left-[2%] md:top-[8%] md:w-[30vw] max-w-[450px]">
-           <div className="animate-float">
-            <img 
-                src="/food.png" 
-                alt="Food Plate"
-                className="w-full drop-shadow-2xl transition-transform duration-500 hover:scale-105" 
+        <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
+          <svg 
+            className="absolute top-0 left-0 w-[200%] h-full opacity-60 dark:opacity-20 animate-wave-slow"
+            viewBox="0 0 1440 800" 
+            xmlns="http://www.w3.org/2000/svg"
+            preserveAspectRatio="none"
+          >
+             {/* Layer 1 - Lightest */}
+            <path 
+              fill="currentColor" 
+              className="text-brand-100"
+              d="M0,256L48,261.3C96,267,192,277,288,293.3C384,309,480,331,576,314.7C672,299,768,245,864,240C960,235,1056,277,1152,288C1248,299,1344,277,1392,266.7L1440,256V0H1392C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0H0V256Z"
             />
-           </div>
-        </div>
-
-        <div className="absolute left-1/2 top-1/2 z-20 flex w-full -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center">
-          
-          <div className="w-[50vw] md:w-[30vw] max-w-[500px]">
-            <Lottie animationData={deliveryAnimation} loop={true} />
-          </div>
-          
-          <h1 className="mt-2 text-[8vw] font-black leading-none tracking-tighter text-zinc-900 dark:text-white md:text-[5vw]">
-            FAST <span className="text-brand-500">DELIVERY</span>
-          </h1>
-          <p className="mt-1 text-[3.5vw] font-medium text-brand-900/60 dark:text-zinc-400 md:text-[1.5vw]">
-            Hot & Fresh to your door
-          </p>
-        </div>
-
-        <div className="absolute bottom-[10%] right-[-5%] z-10 w-[40vw] md:bottom-[12%] md:right-[2%] md:w-[25vw] max-w-[400px]">
-           <div className="animate-float-delayed">
-            <img 
-                src="/pizza.png" 
-                alt="Pizza"
-                className="w-full rotate-12 drop-shadow-2xl transition-transform duration-500 hover:rotate-0" 
-            />
-           </div>
-        </div>
-
-        <div className="absolute bottom-0 left-0 w-full leading-none text-brand-50 dark:text-black">
-          <svg className="relative block h-[8vh] w-full" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
-              <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" fill="currentColor"></path>
           </svg>
+          
+          <svg 
+            className="absolute top-[10%] left-[-50%] w-[200%] h-full opacity-40 dark:opacity-10 animate-wave-fast"
+            viewBox="0 0 1440 800" 
+            xmlns="http://www.w3.org/2000/svg"
+            preserveAspectRatio="none"
+          >
+             {/* Layer 2 - Mid Tone */}
+            <path 
+              fill="currentColor" 
+              className="text-brand-200"
+              d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,176C960,171,1056,213,1152,224C1248,235,1344,213,1392,202.7L1440,192V0H1392C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0H0V192Z"
+            />
+          </svg>
+        </div>
+
+        {/* Floating Icons (Parallax) */}
+        <div className="absolute right-[5%] top-[15%] hidden md:block" style={{ transform: `translateY(${offset * -0.2}px)` }}>
+             <div className="w-24 h-24 bg-white/40 backdrop-blur-md rounded-2xl flex items-center justify-center shadow-lg border border-brand-100 rotate-12">
+                 <span className="text-4xl">🍔</span>
+             </div>
+        </div>
+        <div className="absolute left-[5%] bottom-[20%] hidden md:block" style={{ transform: `translateY(${offset * -0.1}px)` }}>
+             <div className="w-20 h-20 bg-white/40 backdrop-blur-md rounded-full flex items-center justify-center shadow-lg border border-brand-100 -rotate-12">
+                 <span className="text-4xl">🍕</span>
+             </div>
+        </div>
+
+
+        {/* HERO CONTENT */}
+        <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center">
+          
+          <div className="animate-fade-in-up">
+            <span className="px-4 py-2 rounded-full bg-brand-100 text-brand-700 font-bold text-xs uppercase tracking-wider border border-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:border-brand-800">
+               Hungry? We got you.
+            </span>
+          </div>
+
+          <h1 className="mt-6 mb-6 text-5xl font-black tracking-tight text-zinc-900 dark:text-white md:text-7xl lg:text-8xl">
+            Taste the <br className="hidden md:block"/>
+            <span className="relative inline-block text-brand-600 dark:text-brand-500">
+              <span className="relative z-10">Extraordinary</span>
+              {/* Underline Path */}
+              <svg className="absolute w-full h-4 -bottom-1 left-0 text-brand-300 dark:text-brand-800 -z-10" viewBox="0 0 100 10" preserveAspectRatio="none">
+                 <path d="M0 5 Q 50 10 100 5" stroke="currentColor" strokeWidth="8" fill="none" />
+              </svg>
+            </span>
+          </h1>
+          
+          <p className="mb-10 max-w-xl text-lg text-brand-900/60 dark:text-zinc-400 font-medium">
+            Order from the best local restaurants with easy, on-demand delivery.
+          </p>
+
+          {/* SEARCH COMPONENT */}
+          <div className="w-full max-w-2xl transform transition-all hover:scale-[1.01]">
+            <div className="relative flex items-center overflow-hidden rounded-3xl bg-white/80 p-2 shadow-2xl shadow-brand-900/10 ring-1 ring-brand-100 backdrop-blur-xl transition-all focus-within:ring-2 focus-within:ring-brand-500 dark:bg-zinc-900/80 dark:ring-zinc-800 dark:shadow-black/50">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-400 dark:bg-zinc-800">
+                <FontAwesomeIcon icon={faSearch} className="text-xl" />
+              </div>
+              <input 
+                type="text" 
+                placeholder="What are you craving?" 
+                className="h-full w-full bg-transparent px-4 text-lg font-medium text-zinc-800 outline-none placeholder:text-zinc-400 dark:text-white"
+              />
+              <button className="hidden rounded-2xl bg-brand-600 px-8 py-4 font-bold text-white transition-all hover:bg-brand-700 active:scale-95 dark:bg-brand-500 dark:hover:bg-brand-400 sm:block shadow-lg shadow-brand-500/30">
+                Search
+              </button>
+            </div>
+
+            {/* TAGS */}
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              {categories.map((cat) => (
+                <button 
+                  key={cat.name}
+                  onClick={() => setActiveCategory(cat.name)}
+                  className={`group flex items-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-300
+                    ${activeCategory === cat.name 
+                      ? "border-brand-500 bg-brand-500 text-white shadow-lg shadow-brand-500/30 scale-105" 
+                      : "border-transparent bg-white/60 text-brand-900/70 hover:bg-white hover:text-brand-600 hover:shadow-md dark:bg-zinc-900/50 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                    }`}
+                >
+                  {cat.icon && (
+                    <FontAwesomeIcon icon={cat.icon} className={activeCategory === cat.name ? "text-white" : "text-brand-400 group-hover:text-brand-500"} />
+                  )}
+                  {cat.name}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="relative z-30 -mt-[6vh] px-4 pb-12">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 sm:grid-cols-3">
+      {/* --- BENTO GRID CARDS --- */}
+      <div className="relative z-20 px-4 pb-24 -mt-10">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 md:grid-cols-3">
           
-          <a href="/restaurants?type=delivery" className="group col-span-2 flex flex-col items-center justify-between rounded-3xl bg-white/60 p-6 shadow-xl backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl dark:bg-zinc-900/80 dark:shadow-brand-950/50 sm:col-span-1">
-            <div className="mb-3 flex aspect-square h-16 w-16 items-center justify-center rounded-2xl bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
-              <FontAwesomeIcon icon={faMotorcycle} className="text-3xl" />
-            </div>
-            <div className="text-center">
-              <h3 className="text-xl font-bold text-zinc-900 dark:text-brand-50">Delivery</h3>
-              <p className="text-sm font-medium text-brand-900/50 dark:text-zinc-400">Doorstep service</p>
-            </div>
-            <div className="mt-4 flex h-8 w-8 items-center justify-center rounded-full border border-brand-200 text-brand-500 opacity-0 transition-all group-hover:bg-brand-500 group-hover:text-white group-hover:opacity-100">
-               <FontAwesomeIcon icon={faArrowRight} />
-            </div>
-          </a>
-
-          <a href="/restaurants?type=takeaway" className="group col-span-1 flex flex-col items-center justify-between rounded-3xl bg-white/60 p-6 shadow-xl backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl dark:bg-zinc-900/80 dark:shadow-brand-950/50">
-            <div className="mb-3 flex aspect-square h-16 w-16 items-center justify-center rounded-2xl bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
-              <FontAwesomeIcon icon={faBagShopping} className="text-2xl" />
-            </div>
-            <div className="text-center">
-              <h3 className="text-lg font-bold text-zinc-900 dark:text-brand-50 sm:text-xl">Take Away</h3>
-              <p className="hidden text-xs font-medium text-zinc-500 dark:text-zinc-400 sm:block">Skip lines</p>
-            </div>
-            <div className="mt-4 flex h-8 w-8 items-center justify-center rounded-full border border-blue-200 text-blue-500 opacity-0 transition-all group-hover:bg-blue-500 group-hover:text-white group-hover:opacity-100">
-               <FontAwesomeIcon icon={faArrowRight} />
+          {/* Card 1: Delivery */}
+          <a href="/restaurants?type=delivery" className="group relative h-[320px] w-full overflow-hidden rounded-[2.5rem] bg-white shadow-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand-900/20 md:col-span-1 border-4 border-white dark:border-zinc-800">
+            <div 
+              className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-110"
+              style={{ backgroundImage: "url('/delivery.jpg')" }} 
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80" />
+            
+            <div className="relative flex h-full flex-col justify-between p-8">
+              <div className="self-start rounded-2xl bg-brand-500/90 p-4 text-white backdrop-blur-sm">
+                <FontAwesomeIcon icon={faMotorcycle} className="text-2xl" />
+              </div>
+              <div>
+                <h3 className="text-3xl font-black text-white uppercase italic tracking-tighter">Delivery</h3>
+                <p className="mt-1 text-sm font-medium text-brand-100">Hot to your doorstep</p>
+                <div className="mt-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-600 transition-transform group-hover:translate-x-2">
+                   <FontAwesomeIcon icon={faArrowRight} />
+                </div>
+              </div>
             </div>
           </a>
 
-          <a href="/restaurants?type=reservation" className="group col-span-1 flex flex-col items-center justify-between rounded-3xl bg-white/60 p-6 shadow-xl backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl dark:bg-zinc-900/80 dark:shadow-brand-950/50">
-            <div className="mb-3 flex aspect-square h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
-              <FontAwesomeIcon icon={faUtensils} className="text-2xl" />
+          {/* Card 2: Take Away */}
+          <a href="/restaurants?type=takeaway" className="group relative h-[320px] w-full overflow-hidden rounded-[2.5rem] bg-white shadow-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand-900/20 md:col-span-1 border-4 border-white dark:border-zinc-800">
+            <div 
+              className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-110"
+              style={{ backgroundImage: "url('/take-away.jpg')" }} 
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80" />
+            
+            <div className="relative flex h-full flex-col justify-between p-8">
+              <div className="self-start rounded-2xl bg-blue-500/90 p-4 text-white backdrop-blur-sm">
+                <FontAwesomeIcon icon={faBagShopping} className="text-2xl" />
+              </div>
+              <div>
+                <h3 className="text-3xl font-black text-white uppercase italic tracking-tighter">Take Away</h3>
+                <p className="mt-1 text-sm font-medium text-blue-100">Skip the queue</p>
+                <div className="mt-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-blue-600 transition-transform group-hover:translate-x-2">
+                   <FontAwesomeIcon icon={faArrowRight} />
+                </div>
+              </div>
             </div>
-            <div className="text-center">
-              <h3 className="text-lg font-bold text-zinc-900 dark:text-brand-50 sm:text-xl">Dine In</h3>
-              <p className="hidden text-xs font-medium text-zinc-500 dark:text-zinc-400 sm:block">Book table</p>
-            </div>
-            <div className="mt-4 flex h-8 w-8 items-center justify-center rounded-full border border-emerald-200 text-emerald-500 opacity-0 transition-all group-hover:bg-emerald-500 group-hover:text-white group-hover:opacity-100">
-               <FontAwesomeIcon icon={faArrowRight} />
+          </a>
+
+          {/* Card 3: Dine In */}
+          <a href="/restaurants?type=reservation" className="group relative h-[320px] w-full overflow-hidden rounded-[2.5rem] bg-white shadow-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand-900/20 md:col-span-1 border-4 border-white dark:border-zinc-800">
+            <div 
+              className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-110"
+              style={{ backgroundImage: "url('/table-booking.png')" }} 
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80" />
+            
+            <div className="relative flex h-full flex-col justify-between p-8">
+              <div className="self-start rounded-2xl bg-emerald-500/90 p-4 text-white backdrop-blur-sm">
+                <FontAwesomeIcon icon={faUtensils} className="text-2xl" />
+              </div>
+              <div>
+                <h3 className="text-3xl font-black text-white uppercase italic tracking-tighter">Dine In</h3>
+                <p className="mt-1 text-sm font-medium text-emerald-100">Book your table</p>
+                <div className="mt-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-emerald-600 transition-transform group-hover:translate-x-2">
+                   <FontAwesomeIcon icon={faArrowRight} />
+                </div>
+              </div>
             </div>
           </a>
 
@@ -103,20 +208,15 @@ export default function Home() {
       </div>
 
       <style jsx>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-15px); }
+        @keyframes wave {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
         }
-        @keyframes float-delayed {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-10px); }
+        .animate-wave-slow {
+          animation: wave 25s linear infinite;
         }
-        .animate-float {
-          animation: float 6s ease-in-out infinite;
-        }
-        .animate-float-delayed {
-          animation: float-delayed 5s ease-in-out infinite;
-          animation-delay: 1.5s;
+        .animate-wave-fast {
+          animation: wave 15s linear infinite;
         }
       `}</style>
     </div>

@@ -1,127 +1,44 @@
 'use client'
 
 import api from "@/components/request";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { useParams } from "next/navigation";
-import { MapPin, Clock, Star, CheckCircle2, XCircle, Utensils, Banknote, Building2, Image as ImageIcon,ShieldCheck, AlertCircle, LayoutGrid, CheckCircle,AlertTriangle,ChevronDown } from "lucide-react";
-import { useEffect, useState } from "react";
+import {  MapPin, Clock, Star, Utensils, Navigation,  Share2, Info, Phone, ChefHat, Image as ImageIcon,  AlertCircle } from "lucide-react";
+import { useState } from "react";
 import { RestaurantDetail } from "@/types/restaurant";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import dynamic from "next/dynamic";
-import { Switch } from "@/components/ui/switch";
-const MenuSection = dynamic(()=> import("./menu"))
-const EditDetails = dynamic(()=> import('./edit'))
 
-const SectionTitle = ({ icon: Icon, title }: { icon: any, title: string }) => (
-  <div className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700">
-    <Icon className="w-5 h-5 text-brand-600 dark:text-brand-400" />
-    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{title}</h3>
-  </div>
-);
+const MenuSection = dynamic(() => import("./menu"), {
+  loading: () => <div className="h-64 flex items-center justify-center text-brand-600">Loading Menu...</div>
+})
 
-const InfoRow = ({ label, value, isLink = false }: { label: string, value: any, isLink?: boolean }) => (
-  <div className="flex justify-between items-start py-2">
-    <span className="text-sm text-gray-500 dark:text-gray-400 font-medium">{label}</span>
-    {isLink && value ? (
-      <a href={value} target="_blank" rel="noreferrer" className="text-sm text-brand-600 hover:underline text-right max-w-[60%] truncate">
-        Open Link
-      </a>
-    ) : (
-      <span className="text-sm text-gray-900 dark:text-gray-200 text-right max-w-[60%] font-medium break-words">
-        {value !== null && value !== undefined && value !== '' ? value.toString() : 'N/A'}
-      </span>
-    )}
-  </div>
-);
+const formatTime = (timeString: string) => {
+  if (!timeString) return "";
+  const [hours, minutes] = timeString.split(':');
+  const h = parseInt(hours, 10);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const formattedHour = h % 12 || 12;
+  return `${formattedHour}:${minutes} ${ampm}`;
+};
 
-const BooleanBadge = ({ value, trueText = "Yes", falseText = "No" }: { value: boolean, trueText?: string, falseText?: string }) => (
-  <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-    value 
-      ? "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800" 
-      : "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800"
-  }`}>
-    {value ? <CheckCircle2 className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
-    {value ? trueText : falseText}
-  </span>
-);
-
-function RestaurantDetailPage() {
+export default function RestaurantDetailPage() {
   const params = useParams();
   const id = params.id;
-  const queryClient = useQueryClient();
-  const [edit, setEdit] = useState(false);
-  const [role, setRole] = useState('');
-  const [tab, setTab] = useState<'menu' | 'orders' | 'reviews' | 'gallery' | 'waiters'>('menu');
+  const [activeTab, setActiveTab] = useState<'menu' | 'photos' | 'reviews' | 'info'>('menu');
 
-  useEffect(() => {
-    const storedRole = localStorage.getItem('userRole');
-    setRole(storedRole || '');
-  }, []);
-
+  // Fetch Data
   const { data: restaurant, isLoading, isError } = useQuery<RestaurantDetail>({
-    queryKey: ['adminRestaurant', id],
+    queryKey: ['restaurant', id],
     queryFn: async () => {
-      const res = await api(`/food/restaurant/${id}`)
-      if(res.status === 200) {
-        return res.data
-      }
-      return null;
-    }
+      const res = await api.get(`/food/restaurant/${id}`)
+      return res.data;
+    },
+    retry: 1
   });
-  const [is_open, setIsOpen] = useState<boolean | null>(restaurant?.is_open ?? null);
-
-  const getStatusStyle = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'approved':
-        return {
-          style: 'bg-green-500/20 border-green-400/30 text-green-100',
-          icon: <CheckCircle className="w-3.5 h-3.5" />,
-          label: 'Approved'
-        };
-      case 'pending':
-        return {
-          style: 'bg-amber-500/20 border-amber-400/30 text-amber-100',
-          icon: <AlertTriangle className="w-3.5 h-3.5" />,
-          label: 'Pending'
-        };
-      case 'rejected':
-      case 'closed':
-        return {
-          style: 'bg-red-500/20 border-red-400/30 text-red-100',
-          icon: <XCircle className="w-3.5 h-3.5" />,
-          label: 'Rejected'
-        };
-      default:
-        return {
-          style: 'bg-gray-500/20 border-gray-400/30 text-gray-100',
-          icon: <CheckCircle className="w-3.5 h-3.5" />,
-          label: status
-        };
-      }
-  };
-
-  const updateOpenStatusMutation = useMutation({
-    mutationFn: async (isOpen: boolean) => {
-      const res = await api.put(`/food/restaurant/${restaurant?.restaurant_id}/toggle-open`, { is_open: isOpen });
-      if(res.status === 200) {
-        queryClient.invalidateQueries({ queryKey: ['adminRestaurant', id] });
-        return res.data;
-      } else {
-        throw new Error('Failed to update open status');
-      }
-    }
-  });
-
-  useEffect(() => {
-    if (is_open !== null) {
-      updateOpenStatusMutation.mutate(is_open);
-    }
-  }, [is_open]);
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-slate-950">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-brand-600"></div>
       </div>
     );
@@ -129,20 +46,21 @@ function RestaurantDetailPage() {
 
   if (isError || !restaurant) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-900 text-gray-500">
-        <AlertCircle className="w-12 h-12 mb-2 text-red-500" />
-        <p>Failed to load restaurant details.</p>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-slate-950 text-gray-500">
+        <AlertCircle className="w-16 h-16 mb-4 text-brand-500/50" />
+        <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Restaurant not found</h2>
+        <p className="mt-2 text-sm">The restaurant you are looking for does not exist or has been removed.</p>
       </div>
     );
   }
 
-  if(edit) {
-    return <EditDetails restaurant={restaurant} setEdit={setEdit} />
-  }
+  const isOpen = restaurant.is_open;
+  const googleMapsUrl = restaurant.google_maps_link || `https://www.google.com/maps/search/?api=1&query=${restaurant.location_coordinates?.[0]},${restaurant.location_coordinates?.[1]}`;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-slate-950 pb-12 transition-colors duration-300">
-      <div className="relative h-64 md:h-80 w-full bg-gray-200 dark:bg-gray-800">
+    <div className="min-h-screen flex mt-20 flex-col items-center justify-start w-full max-w-full overflow-x-hidden bg-white dark:bg-slate-950 transition-colors duration-300">
+      
+      <div className="relative h-[30vh] md:h-[40vh] w-full bg-gray-200 dark:bg-gray-800">
         {restaurant.cover_image ? (
           <img 
             src={restaurant.cover_image} 
@@ -150,238 +68,252 @@ function RestaurantDetailPage() {
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-400">
-            <ImageIcon className="w-16 h-16" />
+          <div className="w-full h-full flex items-center justify-center text-gray-400 bg-brand-50 dark:bg-slate-900">
+            <ImageIcon className="w-16 h-16 opacity-50" />
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent" />
         
-        <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 container mx-auto">
+        <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 container mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <span className="bg-brand-600 text-white text-xs font-bold px-2 py-1 rounded uppercase tracking-wide">
-                  {restaurant.store_code}
+            <div className="space-y-2 w-full">
+              <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight break-words">
+                {restaurant.name}
+              </h1>
+              <div className="flex flex-wrap items-center gap-3 text-gray-200 text-sm md:text-base">
+                <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/10 backdrop-blur-sm border border-white/10">
+                  {restaurant.cuisine_types?.slice(0, 3).join(", ")}
                 </span>
-                <BooleanBadge value={restaurant.is_open} trueText="Open Now" falseText="Closed" />
-                {restaurant.is_pure_veg && (
-                   <span className="bg-green-600 text-white text-xs font-bold px-2 py-1 rounded flex items-center gap-1">
-                     <span className="w-2 h-2 rounded-full bg-white"></span> Pure Veg
-                   </span>
-                )}
-              </div>
-              <h1 className="text-3xl md:text-5xl font-bold text-white mb-2">{restaurant.name}</h1>
-              <div className="flex items-center gap-4 text-gray-200 text-sm md:text-base">
-                <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {restaurant.city}, {restaurant.state}</span>
-                <span className="flex items-center gap-1"><Star className="w-4 h-4 fill-yellow-400 text-yellow-400" /> {restaurant.rating} ({restaurant.review_count} reviews)</span>
+                <span className="text-gray-400">•</span>
+                <span className="flex items-center gap-1">
+                  <MapPin className="w-4 h-4 text-brand-400" /> 
+                  {restaurant.city}
+                </span>
+                <span className="text-gray-400">•</span>
+                <div className="flex items-center gap-1 font-semibold text-white">
+                   <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" /> 
+                   {restaurant.rating || "New"}
+                </div>
               </div>
             </div>
-            
-            <div className="flex flex-wrap items-center gap-3">
-              <button className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white rounded-lg text-sm font-medium transition-all duration-200">
-                <MapPin className="w-4 h-4" />
-                View on Map
-              </button>
 
-              <div className={`flex items-center gap-2 px-4 py-2 rounded-lg border backdrop-blur-md ${getStatusStyle(restaurant.status).style}`}>
-                {getStatusStyle(restaurant.status).icon}
-                <span className="text-sm font-semibold uppercase tracking-wide">
-                  {getStatusStyle(restaurant.status).label}
-                </span>
-              </div>
-              <button className="bg-yellow-700 p-2 rounded-md" onClick={() => setEdit(!edit)}>
-                <FontAwesomeIcon icon={faEdit}/> Edit details
-              </button>
-              {role === 'seller' && (
-                <div className="flex items-center p-1 rounded-full bg-white/10 border border-white/20">
-                    <Switch checked={restaurant?.is_open || false}
-                        onCheckedChange={(checked) => { setIsOpen(checked); }}
-                    />
-                    <span className="ml-3 text-sm font-medium text-brand-700 dark:text-brand-300">Restaurant Open</span>
-                </div>)}
+            <div className="flex gap-3 shrink-0">
+               <a 
+                 href={googleMapsUrl} 
+                 target="_blank" 
+                 rel="noreferrer"
+                 className="flex items-center gap-2 px-4 py-2 bg-white text-slate-900 hover:bg-brand-50 rounded-full text-sm font-semibold transition-colors"
+               >
+                 <Navigation className="w-4 h-4" /> <span className="hidden sm:inline">Directions</span>
+               </a>
+               <button className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white rounded-full text-sm font-semibold border border-white/20 transition-colors">
+                 <Share2 className="w-4 h-4" /> <span className="hidden sm:inline">Share</span>
+               </button>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 md:px-6 -mt-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="space-y-6">
-            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">
-              <SectionTitle icon={Utensils} title="Overview" />
-              <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-4">
-                {restaurant.description || "No description provided."}
-              </p>
-              <div className="space-y-3">
-                <div className="flex flex-wrap gap-2">
-                  {restaurant.cuisine_types?.map((cuisine: string, idx: number) => (
-                    <span key={idx} className="bg-brand-50 text-brand-700 dark:bg-brand-900/20 dark:text-brand-300 px-2 py-1 rounded text-xs font-medium border border-brand-100 dark:border-brand-800">
-                      {cuisine}
+      <div className="container mx-auto px-4 md:px-8 mt-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          
+          <div className="lg:col-span-8 flex flex-col items-start justify-start w-full min-w-0">
+            
+            {/* FIX 3: Added max-w-full to the scroll container */}
+            <div className="flex items-center gap-6 overflow-x-auto pb-2 mb-6 border-b border-gray-100 dark:border-gray-800 scrollbar-hide w-full max-w-[100vw] md:max-w-full">
+              <div className="flex flex-col shrink-0">
+                <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">Status</span>
+                <span className={`font-semibold ${isOpen ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                  {isOpen ? 'Open Now' : 'Closed'}
+                </span>
+              </div>
+              <div className="h-8 w-px bg-gray-200 dark:bg-gray-800 shrink-0" />
+              <div className="flex flex-col shrink-0">
+                 <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">Prep Time</span>
+                 <span className="font-medium text-gray-900 dark:text-gray-100">{restaurant.average_prep_time} mins</span>
+              </div>
+              <div className="h-8 w-px bg-gray-200 dark:bg-gray-800 shrink-0" />
+              <div className="flex flex-col shrink-0">
+                 <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">Cost for two</span>
+                 <span className="font-medium text-gray-900 dark:text-gray-100">₹{restaurant.pricing_for_two}</span>
+              </div>
+              {restaurant.is_pure_veg && (
+                <>
+                  <div className="h-8 w-px bg-gray-200 dark:bg-gray-800 shrink-0" />
+                  <div className="flex flex-col shrink-0">
+                    <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">Diet</span>
+                    <span className="font-medium text-green-600 dark:text-green-400 flex items-center gap-1">
+                       Pure Veg
                     </span>
-                  ))}
-                </div>
-                <InfoRow label="Prep Time" value={`${restaurant.average_prep_time} mins`} />
-                <InfoRow label="Cost for Two" value={`₹${restaurant.pricing_for_two}`} />
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="flex items-center gap-4 mb-6 w-full">
+              <div className="flex flex-col">
+                <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">Food take away</span>
+                <span className={`font-semibold ${restaurant.allow_take_away ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                  {restaurant.allow_take_away ? 'Available' : 'Not Available'}
+                </span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">Table Booking</span>
+                <span className={`font-semibold ${restaurant.allow_table_booking ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                  {restaurant.allow_table_booking ? 'Available' : 'Not Available'}
+                </span>
               </div>
             </div>
 
-            {/* Location Card */}
-            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">
-              <SectionTitle icon={MapPin} title="Location Details" />
-              <div className="text-sm text-gray-600 dark:text-gray-300 mb-4 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-lg border border-gray-100 dark:border-gray-800">
-                {restaurant.full_address}
-                {restaurant.landmark && <div className="mt-1 text-gray-500 italic">Near {restaurant.landmark}</div>}
-              </div>
-              <InfoRow label="Pincode" value={restaurant.pincode} />
-              <InfoRow label="Region ID" value={restaurant.region} />
-              <InfoRow label="Coordinates" value={restaurant.location_coordinates ? `${restaurant.location_coordinates[0]}, ${restaurant.location_coordinates[1]}` : 'N/A'} />
-              <InfoRow label="Google Maps" value={restaurant.google_maps_link} isLink />
-            </div>
-          </div>
-
-          <div className="space-y-6">
-            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">
-              <SectionTitle icon={Clock} title="Operations" />
-              <InfoRow label="Status" value={<BooleanBadge value={restaurant.status === 'approved'} trueText="Active" falseText={restaurant.status} />} />
-              <InfoRow label="Phone" value={restaurant.contact_no} />
-              <InfoRow label="Opening Time" value={restaurant.opening_time} />
-              <InfoRow label="Closing Time" value={restaurant.closing_time} />
-              
-              <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800">
-                <span className="text-xs text-gray-400 uppercase font-semibold">Operating Days</span>
-                <div className="flex flex-wrap gap-1 mt-2">
-                  {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => {
-                    const isOpen = restaurant.operating_days?.includes(day) || restaurant.operating_days?.includes(day.toLowerCase());
-                    return (
-                      <span key={day} className={`text-xs px-2 py-1 rounded ${
-                        isOpen 
-                          ? "bg-gray-800 text-white dark:bg-gray-200 dark:text-slate-900" 
-                          : "bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-600 line-through"
-                      }`}>
-                        {day}
-                      </span>
-                    )
-                  })}
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">
-              <SectionTitle icon={LayoutGrid} title="Service Settings" />
-              <div className="grid grid-cols-1 gap-y-2">
-                 <div className="flex justify-between items-center py-2 border-b border-gray-50 dark:border-gray-800/50">
-                    <span className="text-sm text-gray-600 dark:text-gray-300">Min Order Value</span>
-                    <span className="font-mono font-medium dark:text-white">₹{restaurant.min_order_value}</span>
-                 </div>
-                 <div className="flex justify-between items-center py-2 border-b border-gray-50 dark:border-gray-800/50">
-                    <span className="text-sm text-gray-600 dark:text-gray-300">Packaging Charges</span>
-                    <span className="font-mono font-medium dark:text-white">₹{restaurant.packaging_charges}</span>
-                 </div>
-                 <div className="flex justify-between items-center py-2">
-                    <span className="text-sm text-gray-600 dark:text-gray-300">Table Booking</span>
-                    <BooleanBadge value={restaurant.allow_table_booking} trueText="Allowed" falseText="Not Allowed" />
-                 </div>
-                 {restaurant.allow_table_booking && (
-                    <InfoRow label="Total Tables" value={restaurant.tables_for_booking.length} />
-                 )}
-                 <div className="flex justify-between items-center py-2">
-                    <span className="text-sm text-gray-600 dark:text-gray-300">Takeaway</span>
-                    <BooleanBadge value={restaurant.allow_take_away} trueText="Available" falseText="Unavailable" />
-                 </div>
-              </div>
+            <div className="sticky top-0 z-20 bg-white/80 dark:bg-slate-950/80 backdrop-blur-lg pt-2 pb-4 border-b border-gray-100 dark:border-gray-800 mb-6 w-full">
+              <nav className="flex space-x-6 overflow-x-auto scrollbar-hide">
+                {[
+                  { id: 'menu', label: 'Order Online', icon: Utensils },
+                  { id: 'info', label: 'Overview', icon: Info },
+                  { id: 'photos', label: 'Photos', icon: ImageIcon },
+                  { id: 'reviews', label: 'Reviews', icon: Star },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id as any)}
+                    className={`
+                      pb-2 text-sm font-semibold flex items-center gap-2 border-b-2 transition-all shrink-0
+                      ${activeTab === tab.id 
+                        ? 'border-brand-600 text-brand-600 dark:text-brand-400 dark:border-brand-400' 
+                        : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'}
+                    `}
+                  >
+                    <tab.icon className="w-4 h-4" />
+                    {tab.label}
+                  </button>
+                ))}
+              </nav>
             </div>
           </div>
 
-          <div className="space-y-6">
-            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">
-              <SectionTitle icon={ShieldCheck} title="Legal Information" />
-              <InfoRow label="GST Number" value={restaurant.gst_number} />
-              <InfoRow label="FSSAI Number" value={restaurant.fssai_number} />
-              <InfoRow label="FSSAI Certificate" value={restaurant.fssai_certificate} isLink />
-              <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800">
-                <div className="flex justify-between items-center">
-                   <span className="text-sm font-medium text-gray-700 dark:text-gray-200">Commission Rate</span>
-                   <span className="text-lg font-bold text-brand-600">{restaurant.commission_rate}%</span>
+          <div className="block lg:col-span-4">
+            <div className="space-y-2">
+              <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-800 p-3 px-5">
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Location</h3>
+                <p className="text-gray-600 dark:text-gray-300 text-sm mb-2 leading-relaxed">
+                  {restaurant.full_address}
+                  {restaurant.landmark && <span className="block mt-1 text-gray-500">Near {restaurant.landmark}</span>}
+                </p>
+                <div className="text-sm text-gray-500 mb-6">
+                    {restaurant.city}, {restaurant.state} - {restaurant.pincode}
                 </div>
-              </div>
-            </div>
-
-            {/* Bank Card */}
-            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-6 relative overflow-hidden">
-               <div className="absolute top-0 right-0 p-4 opacity-10">
-                 <Building2 className="w-24 h-24 text-brand-500" />
-               </div>
-              <SectionTitle icon={Banknote} title="Banking Details" />
-              
-              <div className="mb-4">
-                <span className="text-xs text-gray-400 block mb-1">Verification Status</span>
-                <BooleanBadge value={restaurant.bank_verified} trueText="Verified Merchant" falseText="Verification Pending" />
-              </div>
-
-              <div className="space-y-1">
-                <InfoRow label="Account Holder" value={restaurant.account_holder_name} />
-                <InfoRow label="Bank Name" value={restaurant.bank_name} />
-                <InfoRow label="Account No." value={restaurant.account_number} />
-                <InfoRow label="IFSC Code" value={restaurant.ifsc_code} />
-                <InfoRow label="Branch" value={restaurant.branch_name} />
-                <InfoRow label="Type" value={restaurant.account_type} />
-                <InfoRow label="UPI ID" value={restaurant.upi_id} />
+                
+                <div className="flex flex-col gap-3">
+                  <a 
+                    href={`tel:${restaurant.contact_no}`}
+                    className="w-full py-2.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-slate-700 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <Phone className="w-4 h-4" /> Call Restaurant
+                  </a>
+                </div>
               </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="flex items-center justify-start my-8">
-          <div className="p-1 bg-gray-100 dark:bg-slate-800 rounded-xl inline-flex shadow-inner">
-            {['Menu', 'Orders', 'Reviews', 'Gallery', 'Waiters'].map((section) => (
-              <button 
-                key={section}
-                onClick={() => setTab(section.toLowerCase() as any)} 
-                className={`
-                  px-10 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ease-in-out
-                  ${
-                    tab === section.toLowerCase() 
-                      ? "bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-400 shadow-sm ring-1 ring-black/5"
-                      : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200/50 dark:hover:bg-slate-700/50"
-                  }
-                `}
-              >
-                {section}
-              </button>
-            ))}
-          </div>
+      <div className="container mx-auto md:px-8 pb-10 w-full min-w-0">
+        <div className="w-full"> 
+            {activeTab === 'menu' && (
+              <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 w-full">
+                <MenuSection restaurant_id={restaurant.restaurant_id} />
+              </div>
+            )}
+
+            {activeTab === 'info' && (
+                <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3">About {restaurant.name}</h3>
+                    <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+                      {restaurant.description || "Welcome to our restaurant. We serve delicious food made with love and fresh ingredients."}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+                     <div className="bg-gray-50 dark:bg-slate-900 p-5 rounded-xl">
+                        <h4 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-white mb-4">
+                          <Clock className="w-5 h-5 text-brand-600" /> Operating Hours
+                        </h4>
+                        <div className="space-y-2 text-sm">
+                          <div className="flex justify-between">
+                              <span className="text-gray-500">Opening</span>
+                              <span className="text-gray-900 dark:text-gray-200">{formatTime(restaurant.opening_time)}</span>
+                          </div>
+                          <div className="flex justify-between">
+                              <span className="text-gray-500">Closing</span>
+                              <span className="text-gray-900 dark:text-gray-200">{formatTime(restaurant.closing_time)}</span>
+                          </div>
+                          <div className="mt-4 pt-2 border-t border-gray-200 dark:border-gray-700">
+                              <p className="text-gray-500 mb-1">Open Days:</p>
+                              <div className="flex flex-wrap gap-1">
+                                {restaurant.operating_days?.map(day => (
+                                  <span key={day} className="px-2 py-1 bg-white dark:bg-slate-800 text-xs rounded border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 capitalize">
+                                    {day}
+                                  </span>
+                                ))}
+                              </div>
+                          </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-gray-50 dark:bg-slate-900 p-5 rounded-xl">
+                        <h4 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-white mb-4">
+                          <ChefHat className="w-5 h-5 text-brand-600" /> Features
+                        </h4>
+                        <ul className="space-y-3 text-sm text-gray-600 dark:text-gray-300">
+                          <li className="flex items-center gap-2">
+                              {restaurant.is_pure_veg ? <div className="w-2 h-2 rounded-full bg-green-500" /> : <div className="w-2 h-2 rounded-full bg-red-500" />}
+                              {restaurant.is_pure_veg ? "Pure Vegetarian" : "Veg & Non-Veg Options"}
+                          </li>
+                          <li className="flex items-center gap-2">
+                              <div className={`w-2 h-2 rounded-full ${restaurant.allow_table_booking ? 'bg-brand-500' : 'bg-gray-300'}`} />
+                              {restaurant.allow_table_booking ? "Table Booking Available" : "No Table Booking"}
+                          </li>
+                          <li className="flex items-center gap-2">
+                              <div className={`w-2 h-2 rounded-full ${restaurant.allow_take_away ? 'bg-brand-500' : 'bg-gray-300'}`} />
+                              {restaurant.allow_take_away ? "Takeaway Available" : "Dine-in Only"}
+                          </li>
+                        </ul>
+                    </div>
+                  </div>
+                </div>
+            )}
+
+            {activeTab === 'photos' && (
+              <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                  <PhotoGrid title="Food & Ambiance" images={[...(restaurant.food_images || []), ...(restaurant.interior_images || [])]} />
+                  <PhotoGrid title="Menu Cards" images={restaurant.menu_images} />
+              </div>
+            )}
+
+            {activeTab === 'reviews' && (
+              <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 flex flex-col items-center justify-center py-12 text-gray-500">
+                <Star className="w-12 h-12 text-gray-200 dark:text-gray-700 mb-2" />
+                <p>Reviews coming soon</p>
+              </div>
+            )}
         </div>
-
-        {tab === 'menu' && <MenuSection restaurant_id={restaurant.restaurant_id}/>}
-        
-        {tab === 'gallery' &&
-        <div className="mt-6 mb-12 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">
-          <div className="space-y-8">
-            <ImageSection title="Menu" images={restaurant.menu_images} />
-            <ImageSection title="Food" images={restaurant.food_images} />
-            <ImageSection title="Interior" images={restaurant.interior_images} />
-            <ImageSection title="Kitchen" images={restaurant.kitchen_images} />
-          </div>
-        </div>
-        }
-
       </div>
     </div>
   )
 }
 
-const ImageSection = ({ title, images }: { title: string, images: string[] }) => {
+const PhotoGrid = ({ title, images }: { title: string, images: string[] }) => {
   if (!images || images.length === 0) return null;
   return (
     <div>
-      <h4 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wider">{title}</h4>
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+      <h4 className="text-lg font-bold text-gray-900 dark:text-white mb-4">{title}</h4>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {images.map((img, index) => (
-          <div key={index} className="aspect-square rounded-lg overflow-hidden border border-gray-100 dark:border-gray-800 group relative">
+          <div key={index} className="aspect-square rounded-xl overflow-hidden border border-gray-100 dark:border-gray-800 group relative cursor-pointer">
             <img 
               src={img} 
               alt={`${title} ${index + 1}`} 
-              className="w-full h-full object-cover group-hover:scale-110 transition duration-500" 
+              className="w-full h-full object-cover group-hover:scale-105 transition duration-500" 
             />
             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition" />
           </div>
@@ -390,5 +322,3 @@ const ImageSection = ({ title, images }: { title: string, images: string[] }) =>
     </div>
   )
 }
-
-export default RestaurantDetailPage

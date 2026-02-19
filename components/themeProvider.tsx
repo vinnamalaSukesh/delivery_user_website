@@ -13,7 +13,7 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
   const {setConfig} = useConfigStore();
   const { data: config } = useQuery<Modules>({
     queryKey: ['modules'], 
-    queryFn: async () => (await api.get('/config')),
+    queryFn: async () => (await api.get('/config').then(res => res.data)),
     staleTime: 1000 * 60 * 10,
   });
 
