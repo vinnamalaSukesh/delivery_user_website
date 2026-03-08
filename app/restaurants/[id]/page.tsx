@@ -1,12 +1,13 @@
 'use client'
 
 import api from "@/components/request";
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useMutation } from "@tanstack/react-query"
 import { useParams } from "next/navigation";
-import {  MapPin, Clock, Star, Utensils, Navigation,  Share2, Info, Phone, ChefHat, Image as ImageIcon,  AlertCircle } from "lucide-react";
+import {  MapPin, Clock, Star, Utensils, Navigation,  Share2, Info, Phone, ChefHat, Image as ImageIcon,  AlertCircle, Calendar, Users } from "lucide-react";
 import { useState } from "react";
 import { RestaurantDetail } from "@/types/restaurant";
 import dynamic from "next/dynamic";
+import { toast } from "sonner";
 
 const MenuSection = dynamic(() => import("./menu"), {
   loading: () => <div className="h-64 flex items-center justify-center text-brand-600">Loading Menu...</div>
@@ -24,7 +25,7 @@ const formatTime = (timeString: string) => {
 export default function RestaurantDetailPage() {
   const params = useParams();
   const id = params.id;
-  const [activeTab, setActiveTab] = useState<'menu' | 'photos' | 'reviews' | 'info'>('menu');
+  const [activeTab, setActiveTab] = useState<'menu' | 'photos' | 'reviews' | 'info' | 'table booking'>('menu');
 
   // Fetch Data
   const { data: restaurant, isLoading, isError } = useQuery<RestaurantDetail>({
@@ -169,6 +170,7 @@ export default function RestaurantDetailPage() {
               <nav className="flex space-x-6 overflow-x-auto scrollbar-hide">
                 {[
                   { id: 'menu', label: 'Order Online', icon: Utensils },
+                  { id: 'table booking', label: 'Book a Table', icon: Calendar },
                   { id: 'info', label: 'Overview', icon: Info },
                   { id: 'photos', label: 'Photos', icon: ImageIcon },
                   { id: 'reviews', label: 'Reviews', icon: Star },
@@ -217,12 +219,16 @@ export default function RestaurantDetailPage() {
         </div>
       </div>
 
-      <div className="container mx-auto md:px-8 pb-10 w-full min-w-0">
+      <div className="container mx-auto pb-10 w-full min-w-0">
         <div className="w-full"> 
             {activeTab === 'menu' && (
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 w-full">
                 <MenuSection restaurant_id={restaurant.restaurant_id} />
               </div>
+            )}
+
+            {activeTab === 'table booking' && (
+              <TableBookingSection restaurantId={restaurant.restaurant_id} tables={restaurant.tables_for_booking} />
             )}
 
             {activeTab === 'info' && (
@@ -301,6 +307,134 @@ export default function RestaurantDetailPage() {
     </div>
   )
 }
+
+const TableBookingSection = ({ restaurantId, tables }: { restaurantId: string, tables?: any[] }) => {
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [guests, setGuests] = useState(2);
+  const [requests, setRequests] = useState("");
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await api.post('/food/table-booking/create', data);
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Table reservation request sent successfully!");
+      setDate("");
+      setTime("");
+      setGuests(2);
+      setRequests("");
+    },
+    onError: (error: any) => {
+      console.error("Booking error:", error);
+      alert(error?.response?.data?.message || "Failed to book table. Please try again.");
+    }
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!date || !time) {
+      alert("Please select both date and time.");
+      return;
+    }
+
+    const dateTimeString = `${date}T${time}:00`;
+    const reservationTime = new Date(dateTimeString).toISOString();
+
+    const payload = {
+      restaurant: restaurantId,
+      reservation_time: reservationTime,
+      number_of_people: guests,
+      special_requests: requests || null,
+      booking_charges: 0.0
+    };
+
+    mutate(payload);
+  };
+
+  return (
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+      {tables && tables.length > 0 && (
+        <div>
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Seating Options</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {tables.map((table, index) => (
+              <div key={index} className="group bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden hover:shadow-md transition-all">
+                <div className="aspect-video w-full bg-gray-100 dark:bg-gray-800 relative overflow-hidden">
+                  {table.image ? (
+                    <img 
+                      src={table.image} 
+                      alt={`Table ${table.table_no}`}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-gray-400">
+                      <Utensils className="w-8 h-8 opacity-50" />
+                    </div>
+                  )}
+                  <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-2 py-1 rounded-md flex items-center gap-1">
+                    <Users className="w-3 h-3" /> {table.capacity}
+                  </div>
+                </div>
+                <div className="p-4">
+                  <h4 className="font-bold text-gray-900 dark:text-white">Table {table.table_no}</h4>
+                  {table.description && <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">{table.description}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6">
+      <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+        <Calendar className="w-5 h-5 text-brand-600" />
+        Book a Table
+      </h3>
+      
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Date</label>
+            <input type="date" required min={new Date().toISOString().split('T')[0]} value={date} onChange={(e) => setDate(e.target.value)} className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all" />
+          </div>
+          
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Time</label>
+            <input type="time" required value={time} onChange={(e) => setTime(e.target.value)} className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all" />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Number of Guests</label>
+          <div className="flex items-center gap-4">
+            <input type="range" min="1" max="20" value={guests} onChange={(e) => setGuests(parseInt(e.target.value))} className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer accent-brand-600" />
+            <span className="w-12 text-center font-semibold text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700 rounded-lg py-1">{guests}</span>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Special Requests (Optional)</label>
+          <textarea rows={3} value={requests} onChange={(e) => setRequests(e.target.value)} placeholder="Any special preferences, dietary restrictions, or occasion?" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all resize-none" />
+        </div>
+
+        <div className="pt-2">
+          <button type="submit" disabled={isPending} className="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold shadow-lg shadow-brand-500/20 transition-all disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+            {isPending ? (
+              <>
+                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                Processing...
+              </>
+            ) : "Confirm Booking"}
+          </button>
+          <p className="text-center text-xs text-gray-500 mt-3">No booking charges applied.</p>
+        </div>
+      </form>
+    </div>
+    </div>
+  );
+};
 
 const PhotoGrid = ({ title, images }: { title: string, images: string[] }) => {
   if (!images || images.length === 0) return null;

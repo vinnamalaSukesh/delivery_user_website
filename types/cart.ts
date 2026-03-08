@@ -12,6 +12,7 @@ export interface CartItem {
     store: string;
     item: string;
     name: string;
+    variant: string;
     price: number;
     quantity: number;
     addons: AddonGroup[];

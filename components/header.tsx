@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { User, UserPlus, AlertCircle, ChevronRight, LogOut, LogIn, Smartphone, ShoppingBag, X, Phone, ShieldCheck, Loader2, ArrowRight } from 'lucide-react';
+import { User, UserPlus, AlertCircle, ChevronRight, LogOut, Smartphone, ShoppingBag, X, Phone, ShieldCheck, Loader2, ArrowRight } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import { User as UserType } from '../types/auth';
 import { useState, useEffect, useRef } from 'react';
@@ -9,9 +9,11 @@ import { useRouter, usePathname } from 'next/navigation';
 import { toast } from 'sonner';
 import { useTheme } from 'next-themes';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faDashboard, faMoon, faSun } from '@fortawesome/free-solid-svg-icons';
+import { faBagShopping, faCartArrowDown, faDashboard, faGift, faMoon, faSun, faTag, faUser, faWallet } from '@fortawesome/free-solid-svg-icons';
 import api from './request';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Cart } from '@/types/cart';
+import { useCartStore } from '@/store/cart';
 
 const CartButton = () => {
   const { user } = useAuthStore();
@@ -20,38 +22,57 @@ const CartButton = () => {
   const [cartCount, setCartCount] = useState<number>(0);
   const [cartType, setCartType] = useState<string | null>(null);
   const [isVisible, setIsVisible] = useState(false);
-
+  const { cart, setCart } = useCartStore();
+  
   useEffect(() => {
     let type = null;
     if (pathname.includes('restaurants')) type = 'food';
     else if (pathname.includes('groceries')) type = 'grocery';
     else if (pathname.includes('pharma')) type = 'pharmacy';
-
     setCartType(type);
-    setIsVisible(!!type); 
-
-    const fetchCart = async () => {
-      if (type && user) {
-        try {
-          const { data } = await api.get(`/cart/${type}`);
-          const total = data.items?.reduce((acc: number, item: any) => acc + item.quantity, 0) || 0;
-          setCartCount(total);
-        } catch (error) {
-          console.error("Failed to fetch cart", error);
-        }
-      }
-    };
-
-    fetchCart();
-    
-    // Optional: Add a polling interval or event listener here to update cart in real-time
+    setIsVisible(!!type);
   }, [pathname, user]);
+
+  const { data: cartData, error: cartError } = useQuery<Cart>({
+    queryKey: ['get-cart', cartType],
+    queryFn: async () => {
+        const res = await api.get(`/cart/${cartType}`);
+        return res.status === 200 ? res.data : null;
+    },
+    enabled: !!cartType && !!user,
+  });
+
+  useEffect(() => {
+    if (cartData) {
+      const total = cartData.items?.reduce((acc, item) => acc + item.quantity, 0) || 0;
+      setCartCount(total);
+      setCart(cartData);
+      setIsVisible(true);
+    } else if (cartError) {
+      console.error("Failed to fetch cart", cartError);
+      setIsVisible(false);
+    }
+  }, [cartData, cartError]);
 
   if (!isVisible) return null;
 
+  const get_route = (type: string | null) => {
+    if (!type) return '';
+    switch (type) {
+      case 'food':
+        return 'restaurants';
+      case 'grocery':
+        return 'groceries';
+      case 'pharmacy':
+        return 'pharma';
+      default:
+        return '';
+    }
+  }
+
   return (
     <button 
-      onClick={() => router.push('/checkout')} // Adjust route as needed
+      onClick={() => router.push(`/${get_route(cartType)}/checkout`)}
       className="relative p-2 mr-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95"
     >
       <ShoppingBag size={20} />
@@ -68,7 +89,7 @@ export default function Header() {
   const { user, clearUser } = useAuthStore();
   const router = useRouter();
   const { theme, setTheme } = useTheme();
-
+  
   const handleLogout = async () => {
     try {
       const response = await fetch(
@@ -386,6 +407,15 @@ const UserMenu = ({ user, logout }: { user: UserType | null; logout: () => void 
     }
     setIsOpen(false);
   };
+  const path = usePathname();
+  const handleOrdersClick = () => {
+    router.push('/restaurants/orders');
+    setIsOpen(false);
+  };
+  const handleCartClick = () => {
+    router.push('/restaurants/checkout');
+    setIsOpen(false);
+  }
 
   return (
     <div className="relative" ref={ref}>
@@ -436,14 +466,58 @@ const UserMenu = ({ user, logout }: { user: UserType | null; logout: () => void 
               </Link>
             </div>
           )}
-
           <div className="py-2">
             <button 
               onClick={handleDashboardClick}
               className="flex items-center w-full gap-4 px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-gray-700 hover:text-green-600 dark:hover:text-green-400 rounded-lg transition"
             >
-              <FontAwesomeIcon icon={faDashboard}/>
-              <span className="font-medium">Dashboard</span>
+              <FontAwesomeIcon icon={faUser}/>
+              <span className="font-medium">Profile</span>
+            </button>
+          </div>
+          <div className="py-2">
+            <button 
+              onClick={handleOrdersClick}
+              className="flex items-center w-full gap-4 px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-gray-700 hover:text-green-600 dark:hover:text-green-400 rounded-lg transition"
+            >
+              <FontAwesomeIcon icon={faBagShopping}/>
+              <span className="font-medium">Orders</span>
+            </button>
+          </div>
+          <div className="py-2">
+            <button 
+              onClick={handleCartClick}
+              className="flex items-center w-full gap-4 px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-gray-700 hover:text-green-600 dark:hover:text-green-400 rounded-lg transition"
+            >
+              <FontAwesomeIcon icon={faCartArrowDown}/>
+              <span className="font-medium">Cart</span>
+            </button>
+          </div>
+          <div className="py-2">
+            <button 
+              onClick={() => router.push('/wallet')}
+              className="flex items-center w-full gap-4 px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-gray-700 hover:text-green-600 dark:hover:text-green-400 rounded-lg transition"
+            >
+              <FontAwesomeIcon icon={faWallet}/>
+              <span className="font-medium">Wallet</span>
+            </button>
+          </div>
+          <div className="py-2">
+            <button 
+              onClick={() => router.push('/coupons')}
+              className="flex items-center w-full gap-4 px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-gray-700 hover:text-green-600 dark:hover:text-green-400 rounded-lg transition"
+            >
+              <FontAwesomeIcon icon={faGift}/>
+              <span className="font-medium">Coupons & Gift Cards</span>
+            </button>
+          </div>
+          <div className="py-2">
+            <button 
+              onClick={() => router.push('/offers')}
+              className="flex items-center w-full gap-4 px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-gray-700 hover:text-green-600 dark:hover:text-green-400 rounded-lg transition"
+            >
+              <FontAwesomeIcon icon={faTag}/>
+              <span className="font-medium">Offers</span>
             </button>
           </div>
 
@@ -520,15 +594,7 @@ export const LandingPageHeader = () => {
                 <FontAwesomeIcon icon={faSun} className="text-xl" />
               )}
             </button>
-
-            {user?.phone ? 
-              <UserMenu user={user} logout={handleLogout} />
-            :
-              <button className="flex items-center gap-2 bg-brand-700 hover:bg-brand-800 text-white pl-5 pr-6 py-2.5 rounded-2xl font-black text-sm shadow-xl shadow-brand-900/20 transition-all transform hover:-translate-y-0.5 active:scale-95 active:translate-y-0" onClick={()=> router.push('/login')}>
-                <LogIn size={18} />
-                <span>Sign In</span>
-              </button>
-            }
+            <UserMenu user={user} logout={handleLogout} />
 
           </div>
         </div>

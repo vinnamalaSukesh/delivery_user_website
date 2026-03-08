@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faLeaf, faEgg, faFire, faImage, faBan, faTimes } from "@fortawesome/free-solid-svg-icons"
 import { useState, useEffect, useMemo } from "react"
-import { SlidersHorizontal, ShoppingBag, Plus, X, Minus } from "lucide-react"
+import { SlidersHorizontal, ShoppingBag, Plus, X, Minus, Trash2 } from "lucide-react"
 import FilterContent from "./filters"
 import { useCartStore } from "@/store/cart"
 import { AddonGroup, Cart, CartItem } from "@/types/cart"
@@ -45,12 +45,7 @@ const DietBadge = ({ isVeg, hasEgg }: { isVeg: boolean, hasEgg: boolean }) => {
     return <span className="text-[10px] md:text-xs font-bold text-red-600 bg-red-100 px-2 py-0.5 rounded border border-red-200"><FontAwesomeIcon icon={faLeaf} /> Non-Veg</span>;
 };
 
-const MenuCard = ({ 
-    item, 
-    cartItem,
-    onUpdateCart,
-    onSelectVariant
-}: { 
+const MenuCard = ({ item, cartItem, onUpdateCart, onSelectVariant }: { 
     item: any, 
     cartItem: CartItem | undefined,
     onUpdateCart: (item: any, quantity: number, variant?: any, addons?: AddonGroup[]) => void,
@@ -60,10 +55,42 @@ const MenuCard = ({
     const price = item.min_price || 250;
     const quantity = cartItem?.quantity || 0;
 
+    const isAvailable = (() => {
+        if (!item.is_available) return false;
+
+        const now = new Date();
+        const currentDay = now.toLocaleDateString('en-US', { weekday: 'long' });
+        
+        if (item.available_days && item.available_days.length > 0) {
+            if (!item.available_days.includes(currentDay)) return false;
+        }
+
+        if (item.available_times && item.available_times.length > 0) {
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
+            const isTimeValid = item.available_times.some((timeSlot: any) => {
+                const [startHour, startMinute] = timeSlot.start_time.split(':').map(Number);
+                const [endHour, endMinute] = timeSlot.end_time.split(':').map(Number);
+                const startTotal = startHour * 60 + startMinute;
+                const endTotal = endHour * 60 + endMinute;
+                
+                if (endTotal < startTotal) {
+                     return currentMinutes >= startTotal || currentMinutes <= endTotal;
+                }
+                return currentMinutes >= startTotal && currentMinutes <= endTotal;
+            });
+            if (!isTimeValid) return false;
+        }
+        return true;
+    })();
+
     const handleAddClick = () => {
-        const defaultVariant = item.variants && item.variants[0];
-        if (item.variants?.length === 1 && (!defaultVariant.addon_groups || defaultVariant.addon_groups.length === 0)) {
-            onUpdateCart(item, 1, defaultVariant, []);
+        if (!item.variants || item.variants.length === 0) {
+            // Item has no variants, add directly using item's base price (min_price)
+            // Create a dummy variant object for consistency with onUpdateCart's expectations
+            onUpdateCart(item, 1, { name: 'Default', price: item.min_price, discount_price: item.min_price, preparation_time: 0 }, []);
+        } else if (item.variants.length === 1 && (!item.variants[0].addon_groups || item.variants[0].addon_groups.length === 0)) {
+            // Item has exactly one variant with no addons, add directly
+            onUpdateCart(item, 1, item.variants[0], []);
         } else {
             onSelectVariant(item);
         }
@@ -71,11 +98,11 @@ const MenuCard = ({
 
     return (
         <div className={`
-            group flex flex-row w-full max-w-full bg-white dark:bg-slate-900 
+            group flex flex-row w-full max-w-full bg-white dark:bg-slate-900 min-w-100
             border border-gray-100 dark:border-gray-800 rounded-xl md:rounded-2xl overflow-hidden 
             hover:shadow-lg dark:hover:shadow-slate-800/50 hover:border-brand-200 dark:hover:border-brand-900
             transition-all duration-300 relative
-            ${!item.is_available ? 'opacity-70 grayscale' : ''}
+            ${!isAvailable ? 'opacity-70 grayscale' : ''}
         `}>
             <div className="w-28 md:w-44 shrink-0 relative bg-gray-100 dark:bg-slate-800">
                 {mainImage ? (
@@ -89,7 +116,7 @@ const MenuCard = ({
                         <FontAwesomeIcon icon={faImage} className="w-6 h-6 md:w-8 md:h-8" />
                     </div>
                 )}
-                {!item.is_available && (
+                {!isAvailable && (
                     <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-center p-1">
                         <span className="text-white text-[10px] md:text-xs font-bold uppercase tracking-wider border border-white/50 px-2 py-1 rounded">
                             Sold Out
@@ -123,23 +150,15 @@ const MenuCard = ({
                         ₹{price}
                     </span>
 
-                    {item.is_available ? (
+                    {isAvailable ? (
                         quantity > 0 ? (
-                            <div className="flex items-center gap-1 bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm font-bold">
-                                <button 
-                                    onClick={() => onUpdateCart(item, quantity - 1)}
-                                    className="px-3 py-1.5 md:px-4 text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-700 rounded-l-lg"
-                                >
-                                    <Minus className="w-3 h-3 md:w-4 md:h-4" />
-                                </button>
-                                <span className="px-2 text-sm md:text-base">{quantity}</span>
-                                <button 
-                                    onClick={() => onUpdateCart(item, quantity + 1)}
-                                    className="px-3 py-1.5 md:px-4 text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-700 rounded-r-lg"
-                                >
-                                    <Plus className="w-3 h-3 md:w-4 md:h-4" />
-                                </button>
-                            </div>
+                            <button 
+                                className="flex items-center gap-2 px-4 py-2 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-lg font-bold text-sm hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
+                                onClick={() => onUpdateCart(item, 0, cartItem?.variant ? { name: cartItem.variant } : undefined, cartItem?.addons)}
+                            >
+                                <Trash2 size={16} />
+                                Remove
+                            </button>
                         ) : (
                             <button 
                                 onClick={handleAddClick}
@@ -221,52 +240,38 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
         }
     }, [cartData, setCart]);
 
-    const updateCartMutation = useMutation({
-        mutationFn: (updatedItems: CartItem[]) => api.put('/cart/food/update', { items: updatedItems }),
+    const cartMutation = useMutation({
+        mutationFn: ({ type, item }: { type: 'add' | 'remove', item: any }) => api.put(`/cart/food/${type}`, item),
         onSuccess: (data) => {
             setCart(data.data);
             queryClient.invalidateQueries({queryKey: ['get-cart', 'food']});
         },
-            onError: (error) => {
+        onError: (error) => {
             console.error('Failed to update cart:', error);
         }
     });
 
     const handleUpdateCart = (item: any, quantity: number, variant?: any, addons?: AddonGroup[]) => {
-        const currentItems = cart?.items || [];
-        let updatedItems: CartItem[];
-    
-        const existingItemIndex = currentItems.findIndex(cartItem => cartItem.item === item._id && JSON.stringify(cartItem.metadata?.variant) === JSON.stringify(variant?.name));
-    
-        if (existingItemIndex > -1) {
-            if (quantity === 0) {
-                updatedItems = currentItems.filter((_, index) => index !== existingItemIndex);
-            } else {
-                updatedItems = currentItems.map((cartItem, index) =>
-                    index === existingItemIndex ? { ...cartItem, quantity } : cartItem
-                );
-            }
-        } else if (quantity > 0) {
-            const variantPrice = variant.discount_price || variant.price;
-            const addonsPrice = addons?.reduce((total: number, addon: AddonGroup) => total + addon.addons.reduce((sum, a) => sum + a.price, 0), 0) || 0;
-            
-            const newItem: CartItem = {
-                store: restaurant_id,
-                item: item._id,
-                name: item.name,
-                price: variantPrice + addonsPrice,
-                quantity: quantity,
-                addons: addons || [],
-                metadata: {
-                    variant: variant?.name,
-                }
-            };
-            updatedItems = [...currentItems, newItem];
+        const variantPrice = variant?.discount_price || variant?.price || item.min_price || 0;
+        const addonsPrice = addons?.reduce((total: number, addon: AddonGroup) => total + addon.addons.reduce((sum, a) => sum + a.price, 0), 0) || 0;
+       
+        const payloadItem = {
+            store: restaurant_id,
+            item: item._id,
+            variant: variant?.name,
+            name: item.name,
+            price: variantPrice + addonsPrice,
+            preparation_time: variant.preparation_time,
+            quantity: quantity > 0 ? quantity : 1,
+            addons: addons || [],
+            metadata: {}
+        };
+
+        if (quantity === 0) {
+            cartMutation.mutate({ type: 'remove', item: payloadItem });
         } else {
-            return;
+            cartMutation.mutate({ type: 'add', item: payloadItem });
         }
-    
-        updateCartMutation.mutate(updatedItems);
     };
 
     const [filters, setFilters] = useState<FilterState>(initialFilters);
@@ -329,16 +334,18 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
         setFilters(prev => ({ ...prev, ...updatedFilters }));
     }
 
-    const cartItemsMap = cart?.items?.reduce((acc, item) => {
-        acc[item.item] = item;
-        return acc;
-    }, {} as Record<string, CartItem>);
+    const cartItemsMap = useMemo(() => {
+        return cart?.items?.reduce((acc, item) => {
+            const itemId = typeof item.item === 'object' ? (item.item as any).id : item.item;
+            acc[itemId] = item;
+            return acc;
+        }, {} as Record<string, CartItem>);
+    }, [cart?.items]);
 
     return (
         <div className="relative w-full bg-gray-50 dark:bg-slate-950">
-            <div className="container mx-auto px-0 md:px-6 lg:px-8 py-4 md:py-8 w-full">
+            <div className="container mx-auto px-0 md:px-3 lg:px-8 py-4 md:py-8 w-full">
                 
-                {/* Mobile Filter Button - This was missing and needed for mobile usage */}
                 <div className="md:hidden flex justify-end px-4 mb-4">
                     <button 
                         onClick={() => setIsMobileFilterOpen(true)}
@@ -355,7 +362,7 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
                 <div className="flex items-start justify-center w-full gap-5">
                     
                     {/* Sticky Sidebar (Desktop) */}
-                    <aside className="hidden md:block md:w-80 lg:w-100 sticky top-24 shrink-0 overflow-y-auto custom-scrollbar max-h-[calc(100vh-100px)]">
+                    <aside className="hidden md:block md:w-80 lg:w-100 sticky top-24 shrink-0 overflow-y-auto custom-scrollbar">
                         <FilterContent 
                             restaurantId={restaurant_id} 
                             filters={filters} 

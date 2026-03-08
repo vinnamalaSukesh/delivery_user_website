@@ -56,7 +56,12 @@ const VariantSelectionModal = ({ item, onClose, onAddToCart }: { item: any, onCl
                 return;
             }
         }
-        onAddToCart(item, quantity, selectedVariant, flatSelectedAddons);
+        const formattedAddons = Object.entries(selectedAddons).map(([name, addons]) => ({
+            name,
+            addons
+        })).filter(group => group.addons.length > 0);
+
+        onAddToCart(item, quantity, selectedVariant, formattedAddons);
         onClose();
     };
 
