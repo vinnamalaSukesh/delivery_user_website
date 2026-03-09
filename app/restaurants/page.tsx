@@ -7,7 +7,7 @@ import { ArrowRight, Bike, Clock, Leaf, MapPin, MoreHorizontal, Phone, ShoppingB
 import Link from "next/link";
 import Image from "next/image";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
-import { useEffect, useState, memo } from "react";
+import { useEffect, useState, memo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Switch } from "@/components/ui/switch";
 import { calculateDistance } from "@/lib/distanceCalculate";
@@ -128,7 +128,7 @@ const SwitchComponent = ({ label, checked, onCheckedChange }: { label: string, c
   </div>
 )
 
-function Page() {
+function RestaurantsContent() {
   const searchParams = useSearchParams() 
   const [filters, setFilters] = useState<
     { type: string; is_pure_veg: boolean; is_open: boolean; latitude: number | null; longitude: number | null }
@@ -188,6 +188,21 @@ function Page() {
         ))}
       </div>
     </div>
+  )
+}
+
+function Page() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen pt-[12vh] px-8">
+        <h1 className="text-2xl font-bold mb-6">Restaurants</h1>
+        <div className="flex items-center justify-center py-20">
+          <div className="text-gray-500">Loading...</div>
+        </div>
+      </div>
+    }>
+      <RestaurantsContent />
+    </Suspense>
   )
 }
 
