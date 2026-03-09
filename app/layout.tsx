@@ -6,6 +6,7 @@ import Footer from "@/components/footer";
 import { Provider as TanstackQueryProvider } from "@/components/provider";
 import ThemeColorProvider from '../components/themeProvider'
 import { ThemeProvider } from "next-themes";
+import Script from "next/script";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" >
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased w-full`}>
+        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
         <main className="min-h-screen flex flex-col items-start justify-start w-full">
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <Toaster richColors position="bottom-right" />

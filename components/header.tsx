@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { User, UserPlus, AlertCircle, ChevronRight, LogOut, Smartphone, ShoppingBag, X, Phone, ShieldCheck, Loader2, ArrowRight } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import { User as UserType } from '../types/auth';
@@ -113,7 +114,7 @@ export default function Header() {
         <div className="flex justify-between items-center h-20">
           
           <div className="flex items-center gap-3 group cursor-pointer" onClick={() => router.push('/')}>
-            <img src='/logo.png' alt='Sattvic Logo' className="w-18 h-18 object-contain rounded-xl" />
+            <Image src='/logo.png' alt='Sattvic Logo' width={72} height={72} className="object-contain rounded-xl" priority />
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4">
@@ -563,7 +564,7 @@ export const LandingPageHeader = () => {
         <div className="flex justify-between items-center h-20">
           
           <div className="flex items-center gap-3 group cursor-pointer" onClick={() => router.push('/')}>
-            <img src='/logo.png' alt='Sattvic Logo' className="w-18 h-18 object-contain rounded-xl" />
+            <Image src='/logo.png' alt='Sattvic Logo' width={72} height={72} className="object-contain rounded-xl" priority />
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4">

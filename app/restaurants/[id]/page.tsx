@@ -8,6 +8,7 @@ import { useState } from "react";
 import { RestaurantDetail } from "@/types/restaurant";
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
+import Image from "next/image";
 
 const MenuSection = dynamic(() => import("./menu"), {
   loading: () => <div className="h-64 flex items-center justify-center text-brand-600">Loading Menu...</div>
@@ -63,10 +64,13 @@ export default function RestaurantDetailPage() {
       
       <div className="relative h-[30vh] md:h-[40vh] w-full bg-gray-200 dark:bg-gray-800">
         {restaurant.cover_image ? (
-          <img 
+          <Image 
             src={restaurant.cover_image} 
             alt={restaurant.name} 
-            className="w-full h-full object-cover"
+            fill
+            sizes="100vw"
+            className="object-cover"
+            priority
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gray-400 bg-brand-50 dark:bg-slate-900">

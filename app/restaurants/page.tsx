@@ -5,13 +5,14 @@ import { Restaurant } from "@/types/restaurant";
 import { useQuery } from "@tanstack/react-query"
 import { ArrowRight, Bike, Clock, Leaf, MapPin, MoreHorizontal, Phone, ShoppingBag, Star, Utensils, UtensilsCrossed } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
-import { useEffect, useState } from "react";
+import { useEffect, useState, memo } from "react";
 import { useSearchParams } from "next/navigation";
 import { Switch } from "@/components/ui/switch";
 import { calculateDistance } from "@/lib/distanceCalculate";
 
-const RestaurantCard = ({ restaurant, lat, lng }: { restaurant: Restaurant, lat?: number, lng?: number }) => {
+const RestaurantCard = memo(({ restaurant, lat, lng }: { restaurant: Restaurant, lat?: number, lng?: number }) => {
   
   return (
     <div className="group relative flex w-80 flex-col overflow-hidden rounded-2xl bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:bg-zinc-900 dark:border dark:border-zinc-800">
@@ -23,10 +24,13 @@ const RestaurantCard = ({ restaurant, lat, lng }: { restaurant: Restaurant, lat?
               restaurant.images.map((image, index) => (
                 <CarouselItem key={index} className="pl-0 h-full">
                   <div className="relative h-full w-full">
-                    <img 
+                    <Image 
                       src={image} 
                       alt={restaurant.name} 
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" 
+                      fill
+                      sizes="(max-width: 768px) 100vw, 320px"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105" 
+                      priority={index === 0}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
                   </div>
@@ -112,7 +116,9 @@ const RestaurantCard = ({ restaurant, lat, lng }: { restaurant: Restaurant, lat?
       </div>
     </div>
   );
-};
+});
+
+RestaurantCard.displayName = 'RestaurantCard';
 
 
 const SwitchComponent = ({ label, checked, onCheckedChange }: { label: string, checked: boolean, onCheckedChange: (checked: boolean) => void }) => (

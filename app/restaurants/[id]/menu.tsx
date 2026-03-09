@@ -4,8 +4,9 @@ import api from "@/components/request"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faLeaf, faEgg, faFire, faImage, faBan, faTimes } from "@fortawesome/free-solid-svg-icons"
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, memo } from "react"
 import { SlidersHorizontal, ShoppingBag, Plus, X, Minus, Trash2 } from "lucide-react"
+import Image from "next/image"
 import FilterContent from "./filters"
 import { useCartStore } from "@/store/cart"
 import { AddonGroup, Cart, CartItem } from "@/types/cart"
@@ -45,7 +46,7 @@ const DietBadge = ({ isVeg, hasEgg }: { isVeg: boolean, hasEgg: boolean }) => {
     return <span className="text-[10px] md:text-xs font-bold text-red-600 bg-red-100 px-2 py-0.5 rounded border border-red-200"><FontAwesomeIcon icon={faLeaf} /> Non-Veg</span>;
 };
 
-const MenuCard = ({ item, cartItem, onUpdateCart, onSelectVariant }: { 
+const MenuCard = memo(({ item, cartItem, onUpdateCart, onSelectVariant }: { 
     item: any, 
     cartItem: CartItem | undefined,
     onUpdateCart: (item: any, quantity: number, variant?: any, addons?: AddonGroup[]) => void,
@@ -106,10 +107,12 @@ const MenuCard = ({ item, cartItem, onUpdateCart, onSelectVariant }: {
         `}>
             <div className="w-28 md:w-44 shrink-0 relative bg-gray-100 dark:bg-slate-800">
                 {mainImage ? (
-                    <img 
+                    <Image 
                         src={mainImage} 
                         alt={item.name} 
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="(max-width: 768px) 112px, 176px"
+                        className="object-cover"
                     />
                 ) : (
                     <div className="w-full h-full flex items-center justify-center text-gray-300">
@@ -176,8 +179,7 @@ const MenuCard = ({ item, cartItem, onUpdateCart, onSelectVariant }: {
             </div>
         </div>
     )
-}
-
+});
 const MenuSection = ({ section, cartItemsMap, onUpdateCart, onSelectVariant }: { section: any, cartItemsMap: Record<string, CartItem> | undefined, onUpdateCart: (item: any, quantity: number, variant?: any, addons?: any[]) => void, onSelectVariant: (item: any) => void }) => {
     return (
         <div>

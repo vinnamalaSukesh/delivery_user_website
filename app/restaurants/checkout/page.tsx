@@ -9,6 +9,7 @@ import { toast } from "sonner"
 import { useState, useMemo } from "react"
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import { openRazorpayWindow } from "@/lib/paymentHandlers";
 
 export default function CheckoutPage() {
     const { cart, setCart } = useCartStore()
@@ -130,6 +131,24 @@ export default function CheckoutPage() {
     const orderMutation = useMutation({
         mutationFn: (payload: any) => api.post('/orders/create', payload),
         onSuccess: async (data) => {
+            // If online payment, open payment gateway
+            if (paymentMethod === 'online' && data.data.razorpay_order_id) {
+                openRazorpayWindow({
+                    orderData: data.data,
+                    currentStoreItems,
+                    onSuccess: () => {
+                        setCart(null);
+                        queryClient.invalidateQueries({queryKey: ['get-cart', 'food']});
+                        router.push('/orders')
+                    },
+                    onError: (error: string) => {
+                        toast.error(error)
+                    }
+                })
+                return
+            }
+            
+            // For COD, proceed with cart clearing and redirect
             try {
                 if (currentStoreItems.length > 0) {
                     const payload = {
@@ -151,7 +170,7 @@ export default function CheckoutPage() {
             }
             setCart(null);
             queryClient.invalidateQueries({queryKey: ['get-cart', 'food']});
-            // router.push(`/orders/${data.data.id}`)
+            router.push('/orders')
         },
         onError: (error) => {
             console.error('Failed to place order:', error);
@@ -518,7 +537,18 @@ export default function CheckoutPage() {
                         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-gray-800">
                             <h2 className="font-bold text-lg mb-4 text-gray-900 dark:text-white">Payment Method</h2>
                             <div className="space-y-3">
-                                <label className="flex items-center gap-3 p-4 rounded-xl border border-gray-200 dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
+                                <label className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all ${paymentMethod === 'online' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20' : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-800/50'}`}>
+                                    <input 
+                                        type="radio" 
+                                        name="payment" 
+                                        value="online" 
+                                        checked={paymentMethod === 'online'} 
+                                        onChange={(e) => setPaymentMethod(e.target.value)}
+                                        className="w-5 h-5 text-brand-600 focus:ring-brand-500"
+                                    />
+                                    <span className="font-medium text-gray-900 dark:text-white">Pay Online</span>
+                                </label>
+                                <label className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all ${paymentMethod === 'cod' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20' : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-800/50'}`}>
                                     <input 
                                         type="radio" 
                                         name="payment" 
@@ -554,7 +584,7 @@ export default function CheckoutPage() {
                             onClick={handlePlaceOrder}
                             disabled={orderMutation.isPending || (orderType === 'delivery' && !selectedAddressId)}
                         >
-                            {orderMutation.isPending ? 'Placing Order...' : 'Place Order'}
+                            {orderMutation.isPending ? 'Placing Order...' : paymentMethod === 'online' ? 'Proceed to Payment' : 'Place Order'}
                         </button>
                     )}
                 </div>
