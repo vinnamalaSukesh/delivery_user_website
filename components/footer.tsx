@@ -1,9 +1,12 @@
+'use client'
 import Link from 'next/link';
 import Image from 'next/image';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFacebook, faInstagram, faTwitter } from '@fortawesome/free-brands-svg-icons';
+import { useConfigStore } from '@/store/config';
 
 export default function Footer() {
+  const { config } = useConfigStore()
   return (
     <footer className="bg-gray-900 text-gray-300 w-full">
       <div className="container mx-auto px-4 py-12">
@@ -23,15 +26,26 @@ export default function Footer() {
               Your multi-vendor destination for delicious, healthy, and sattvic meals from the best restaurants.
             </p>
             <div className="flex gap-4 text-2xl">
-              <a href="#" className="hover:text-green-500 transition">
-                <FontAwesomeIcon icon={faFacebook}/>
-              </a>
-              <a href="#" className="hover:text-green-500 transition">
-                <FontAwesomeIcon icon={faTwitter}/>
-              </a>
-              <a href="#" className="hover:text-green-500 transition">
-                <FontAwesomeIcon icon={faInstagram}/>
-              </a>
+              {config?.facebook_link && (
+                <a href={config.facebook_link} className="hover:text-green-500 transition">
+                  <FontAwesomeIcon icon={faFacebook}/>
+                </a>
+              )}
+              {config?.twitter_link && (
+                <a href={config.twitter_link} className="hover:text-green-500 transition">
+                  <FontAwesomeIcon icon={faTwitter}/>
+                </a>
+              )}
+              {config?.instagram_link && (
+                <a href={config.instagram_link} className="hover:text-green-500 transition">
+                  <FontAwesomeIcon icon={faInstagram}/>
+                </a>
+              )}
+              {config?.youtube_link && (
+                <a href={config.youtube_link} className="hover:text-green-500 transition">
+                  <FontAwesomeIcon icon={['fab', 'youtube']} />
+                </a>
+              )}
             </div>
           </div>
 
