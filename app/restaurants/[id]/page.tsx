@@ -35,7 +35,12 @@ export default function RestaurantDetailPage() {
       const res = await api.get(`/food/restaurant/${id}`)
       return res.data;
     },
-    retry: 1
+    retry: 1,
+    staleTime: 1000 * 60 * 5,
+    gcTime: 1000 * 60 * 10,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   if (isLoading) {

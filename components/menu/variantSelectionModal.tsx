@@ -42,14 +42,14 @@ const VariantSelectionModal = ({ item, onClose, onAddToCart }: { item: any, onCl
     const flatSelectedAddons = useMemo(() => Object.values(selectedAddons).flat(), [selectedAddons]);
 
     const totalPrice = useMemo(() => {
-        const variantPrice = selectedVariant.discount_price || selectedVariant.price;
+        const variantPrice = selectedVariant?.discount_price || selectedVariant?.price;
         const addonsPrice = flatSelectedAddons.reduce((total, addon) => total + addon.price, 0);
         return (variantPrice + addonsPrice) * quantity;
     }, [selectedVariant, flatSelectedAddons, quantity]);
 
     const handleAddToCart = () => {
         // Validate min requirements for addon groups
-        for (const group of selectedVariant.addon_groups || []) {
+        for (const group of selectedVariant?.addon_groups || []) {
             const selectionCount = selectedAddons[group.name]?.length || 0;
             if (selectionCount < group.min) {
                 alert(`Please select at least ${group.min} addon(s) from ${group.name}`);
@@ -98,7 +98,7 @@ const VariantSelectionModal = ({ item, onClose, onAddToCart }: { item: any, onCl
                             ))}
                         </div>
                     )}
-                    {selectedVariant.addon_groups?.map((group: any) => (
+                    {selectedVariant?.addon_groups?.map((group: any) => (
                         <div key={group.name} className="mb-4">
                             <div className='mb-2'>
                                 <h3 className="font-bold text-gray-800 dark:text-gray-200">{group.name}</h3>

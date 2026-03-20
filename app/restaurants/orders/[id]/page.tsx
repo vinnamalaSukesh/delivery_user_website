@@ -16,7 +16,13 @@ function Page() {
       const res = await api.get(`/orders/customer/${id}`)
       return res.data
     },
-    enabled: !!id
+    enabled: !!id,
+    staleTime: 1000 * 60 * 2,
+    gcTime: 1000 * 60 * 5,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: 1,
   })
 
   if (isLoading) {

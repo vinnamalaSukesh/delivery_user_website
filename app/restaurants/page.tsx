@@ -12,7 +12,7 @@ import { useSearchParams } from "next/navigation";
 import { Switch } from "@/components/ui/switch";
 import { calculateDistance } from "@/lib/distanceCalculate";
 
-const RestaurantCard = memo(({ restaurant, lat, lng }: { restaurant: Restaurant, lat?: number, lng?: number }) => {
+export const RestaurantCard = memo(({ restaurant, lat, lng }: { restaurant: Restaurant, lat?: number, lng?: number }) => {
   
   return (
     <div className="group relative flex w-80 flex-col overflow-hidden rounded-2xl bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:bg-zinc-900 dark:border dark:border-zinc-800">
@@ -141,7 +141,12 @@ function RestaurantsContent() {
           const res = await api.post('/food/restaurants/customer', filters)
           return res.data
       },
-      staleTime: 1000 * 60 * 5
+      staleTime: 1000 * 60 * 5,
+      gcTime: 1000 * 60 * 10,
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      retry: 1,
   })
 
   useEffect(() => {

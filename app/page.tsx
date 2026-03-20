@@ -3,9 +3,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMotorcycle, faBagShopping, faUtensils, faArrowRight, faSearch, faHamburger, faPizzaSlice, faIceCream, faCoffee } from "@fortawesome/free-solid-svg-icons";
-import { LandingPageHeader } from "@/components/header";
+import Header from "@/components/header";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
+  const router = useRouter();
   const [activeCategory, setActiveCategory] = useState("All");
   const [offset, setOffset] = useState(0);
 
@@ -35,7 +37,8 @@ export default function Home() {
 
   return (
     <div className="min-h-screen w-full bg-brand-50/50 font-sans text-zinc-800 dark:bg-black dark:text-gray-100 selection:bg-brand-500 selection:text-white overflow-x-hidden">
-      <LandingPageHeader />
+      <Header />
+      
       <div className="relative w-full pt-24 pb-20 px-4 md:pt-36 md:pb-32 overflow-hidden">
         
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
@@ -105,7 +108,6 @@ export default function Home() {
             Order from the best local restaurants with easy, on-demand delivery.
           </p>
 
-          {/* SEARCH COMPONENT */}
           <div className="w-full max-w-2xl transform transition-all hover:scale-[1.01]">
             <div className="relative flex items-center overflow-hidden rounded-3xl bg-white/80 p-2 shadow-2xl shadow-brand-900/10 ring-1 ring-brand-100 backdrop-blur-xl transition-all focus-within:ring-2 focus-within:ring-brand-500 dark:bg-zinc-900/80 dark:ring-zinc-800 dark:shadow-black/50">
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-400 dark:bg-zinc-800">
@@ -114,14 +116,18 @@ export default function Home() {
               <input 
                 type="text" 
                 placeholder="What are you craving?" 
-                className="h-full w-full bg-transparent px-4 text-lg font-medium text-zinc-800 outline-none placeholder:text-zinc-400 dark:text-white"
+                className="h-full w-full bg-transparent px-4 text-lg font-medium text-zinc-800 outline-none placeholder:text-zinc-400 dark:text-white cursor-pointer"
+                onClick={() => router.push('/global/search')}
+                readOnly
               />
-              <button className="hidden rounded-2xl bg-brand-600 px-8 py-4 font-bold text-white transition-all hover:bg-brand-700 active:scale-95 dark:bg-brand-500 dark:hover:bg-brand-400 sm:block shadow-lg shadow-brand-500/30">
+              <button 
+                onClick={() => router.push('/global/search')}
+                className="hidden rounded-2xl bg-brand-600 px-8 py-4 font-bold text-white transition-all hover:bg-brand-700 active:scale-95 dark:bg-brand-500 dark:hover:bg-brand-400 sm:block shadow-lg shadow-brand-500/30"
+              >
                 Search
               </button>
             </div>
 
-            {/* TAGS */}
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               {categories.map((cat) => (
                 <button 

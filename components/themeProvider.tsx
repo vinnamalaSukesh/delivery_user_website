@@ -15,6 +15,11 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
     queryKey: ['modules'], 
     queryFn: async () => (await api.get('/config').then(res => res.data)),
     staleTime: 1000 * 60 * 10,
+    gcTime: 1000 * 60 * 15, // 15 minutes
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: 1,
   });
 
   const primaryColor = config?.theme || DEFAULT_COLOR;

@@ -1,16 +1,18 @@
 'use client'
 
 import api from "@/components/request"
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from "@tanstack/react-query"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faLeaf, faEgg, faFire, faImage, faBan, faTimes } from "@fortawesome/free-solid-svg-icons"
-import { useState, useEffect, useMemo, memo } from "react"
-import { SlidersHorizontal, ShoppingBag, Plus, X, Minus, Trash2 } from "lucide-react"
+import { useState, useEffect, useMemo, memo, useRef } from "react"
+import { SlidersHorizontal, ShoppingBag, Plus, X, Minus, Trash2, Loader2 } from "lucide-react"
 import Image from "next/image"
 import FilterContent from "./filters"
 import { useCartStore } from "@/store/cart"
 import { AddonGroup, Cart, CartItem } from "@/types/cart"
-import VariantSelectionModal from "@/components/variantSelectionModal"
+import VariantSelectionModal from "@/components/menu/variantSelectionModal"
+import { useAuthStore } from "@/store/auth"
+import { useLoginSidebar } from "@/components/LoginSidebarContext"
 
 interface Categories {
     _id: string;
@@ -46,12 +48,15 @@ const DietBadge = ({ isVeg, hasEgg }: { isVeg: boolean, hasEgg: boolean }) => {
     return <span className="text-[10px] md:text-xs font-bold text-red-600 bg-red-100 px-2 py-0.5 rounded border border-red-200"><FontAwesomeIcon icon={faLeaf} /> Non-Veg</span>;
 };
 
-const MenuCard = memo(({ item, cartItem, onUpdateCart, onSelectVariant }: { 
+export const MenuCard = memo(({ item, cartItem, onUpdateCart, onSelectVariant }: { 
     item: any, 
     cartItem: CartItem | undefined,
     onUpdateCart: (item: any, quantity: number, variant?: any, addons?: AddonGroup[]) => void,
     onSelectVariant: (item: any) => void,
 }) => {
+    const { user } = useAuthStore();
+    const { openLoginSidebar } = useLoginSidebar();
+    const [isLoading, setIsLoading] = useState(false);
     const mainImage = item.images && item.images.length > 0 ? item.images[0] : null;
     const price = item.min_price || 250;
     const quantity = cartItem?.quantity || 0;
@@ -84,19 +89,40 @@ const MenuCard = memo(({ item, cartItem, onUpdateCart, onSelectVariant }: {
         return true;
     })();
 
+    const getItemFullDetails = async () => {
+        const response = await api.get(`/food/menu/${item.id}`);
+        return response.data;
+    };
+
     const handleAddClick = () => {
+        // Check if user is logged in
+        if (!user) {
+            openLoginSidebar();
+            return;
+        }
+        
+        setIsLoading(true);
+        
         if (!item.variants || item.variants.length === 0) {
             // Item has no variants, add directly using item's base price (min_price)
             // Create a dummy variant object for consistency with onUpdateCart's expectations
             onUpdateCart(item, 1, { name: 'Default', price: item.min_price, discount_price: item.min_price, preparation_time: 0 }, []);
+            setIsLoading(false);
         } else if (item.variants.length === 1 && (!item.variants[0].addon_groups || item.variants[0].addon_groups.length === 0)) {
             // Item has exactly one variant with no addons, add directly
             onUpdateCart(item, 1, item.variants[0], []);
+            setIsLoading(false);
         } else {
-            onSelectVariant(item);
+            getItemFullDetails().then(fullItem => {
+                onSelectVariant(fullItem);
+            }).catch(error => {
+                console.error("Failed to fetch item details:", error);
+            }).finally(() => {
+                setIsLoading(false);
+            });
         }
     };
-
+    console.log(cartItem)
     return (
         <div className={`
             group flex flex-row w-full max-w-full bg-white dark:bg-slate-900 min-w-100
@@ -165,9 +191,14 @@ const MenuCard = memo(({ item, cartItem, onUpdateCart, onSelectVariant }: {
                         ) : (
                             <button 
                                 onClick={handleAddClick}
-                                className="flex items-center gap-1 bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 border border-gray-200 dark:border-gray-700 hover:bg-brand-50 dark:hover:bg-slate-700 px-3 py-1.5 md:px-4 rounded-lg shadow-sm text-xs md:text-sm font-bold uppercase transition-all"
+                                disabled={isLoading}
+                                className="flex items-center gap-1 bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 border border-gray-200 dark:border-gray-700 hover:bg-brand-50 dark:hover:bg-slate-700 px-3 py-1.5 md:px-4 rounded-lg shadow-sm text-xs md:text-sm font-bold uppercase transition-all disabled:opacity-50"
                             >
-                                Add <Plus className="w-3 h-3 md:w-4 md:h-4" />
+                                {isLoading ? (
+                                    <Loader2 className="w-3 h-3 md:w-4 md:h-4 animate-spin" />
+                                ) : (
+                                    <>Add <Plus className="w-3 h-3 md:w-4 md:h-4" /></>
+                                )}
                             </button>
                         )
                     ) : (
@@ -180,29 +211,12 @@ const MenuCard = memo(({ item, cartItem, onUpdateCart, onSelectVariant }: {
         </div>
     )
 });
-const MenuSection = ({ section, cartItemsMap, onUpdateCart, onSelectVariant }: { section: any, cartItemsMap: Record<string, CartItem> | undefined, onUpdateCart: (item: any, quantity: number, variant?: any, addons?: any[]) => void, onSelectVariant: (item: any) => void }) => {
-    return (
-        <div>
-            <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-4">{section.name}</h2>
-            <div className="flex flex-col gap-4">
-                {section.items?.map((item: any) => (
-                    <MenuCard 
-                        key={item._id} 
-                        item={item}
-                        cartItem={cartItemsMap?.[item._id]}
-                        onUpdateCart={onUpdateCart}
-                        onSelectVariant={onSelectVariant}
-                    />
-                ))}
-            </div>
-        </div>
-    );
-}
 
 function Menu({restaurant_id}: { restaurant_id: string }) {
     const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
     const [isVariantModalOpen, setIsVariantModalOpen] = useState(false);
     const [selectedMenuItem, setSelectedMenuItem] = useState<any | null>(null);
+    const refetchDetectRef = useRef<HTMLDivElement | null>(null);
 
     const queryClient = useQueryClient();
     const { cart, setCart } = useCartStore();
@@ -233,7 +247,13 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
         queryFn: async () => {
             const res = await api.get('/cart/food');
             return res.status === 200 ? res.data : null;
-        }
+        },
+        staleTime: 1000 * 60 * 5,
+        gcTime: 1000 * 60 * 10,
+        refetchOnMount: false,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+        retry: 1,
     });
 
     useEffect(() => {
@@ -284,16 +304,44 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
         queryFn: async () => {
             const res = await api.get('/food/menu_categories/');
             return res.status === 200 ? res.data : [];
-        }
+        },
+        staleTime: 1000 * 60 * 10,
+        gcTime: 1000 * 60 * 15,
+        refetchOnMount: false,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+        retry: 1,
     });
 
-    const { data: menu, isLoading, isError } = useQuery({
+    const { 
+        data, 
+        isLoading, 
+        isError, 
+        fetchNextPage, 
+        hasNextPage, 
+        isFetchingNextPage 
+    } = useInfiniteQuery({
         queryKey: ['restaurant-menu', restaurant_id, filters],
-        queryFn: async () => {
-            const res = await api.post(`/food/menu/${restaurant_id}`, filters);
+        queryFn: async ({ pageParam = 1 }) => {
+            const res = await api.post(`/food/menu/${restaurant_id}`, {
+                ...filters,
+                page: pageParam,
+                limit: 20
+            });
             return res.data;
-        }
+        },
+        getNextPageParam: (lastPage, allPages) => {
+            if (!lastPage?.menu_items || lastPage.menu_items.length === 0) return undefined;
+            const totalLoaded = allPages.reduce((sum, page) => sum + (page.menu_items?.length || 0), 0);
+            if (totalLoaded >= lastPage.count) return undefined;
+            return allPages.length + 1;
+        },
+        initialPageParam: 1
     })
+
+    const menu = useMemo(() => {
+        return data?.pages?.flatMap(page => page.menu_items || []) || [];
+    }, [data]);
 
     const groupedMenu = useMemo(() => {
         if (!menu || !categories) return [];
@@ -326,6 +374,24 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
             items
         }));
     }, [menu, categories]);
+
+    // Intersection Observer for infinite scroll
+    useEffect(() => {
+        if (!refetchDetectRef.current) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+                    fetchNextPage();
+                }
+            },
+            { threshold: 0.1 }
+        );
+
+        observer.observe(refetchDetectRef.current);
+
+        return () => observer.disconnect();
+    }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
     useEffect(() => {
         document.body.style.overflow = isMobileFilterOpen || isVariantModalOpen ? 'hidden' : 'unset';
@@ -412,14 +478,31 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
                         ) : (
                             <div className="flex flex-col gap-8">
                                 {groupedMenu?.map((section: any) => (
-                                    <MenuSection 
-                                        key={section._id}
-                                        section={section}
-                                        cartItemsMap={cartItemsMap}
-                                        onUpdateCart={handleUpdateCart}
-                                        onSelectVariant={handleOpenVariantModal}
-                                    />
+                                    <div key={section._id}>
+                                        <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-4">{section.name}</h2>
+                                        <div className="flex flex-col gap-4">
+                                            {section.items?.map((item: any) => (
+                                                <MenuCard 
+                                                    key={item._id} 
+                                                    item={item}
+                                                    cartItem={cartItemsMap?.[item.id]}
+                                                    onUpdateCart={handleUpdateCart}
+                                                    onSelectVariant={handleOpenVariantModal}
+                                                />
+                                            ))}
+                                        </div>
+                                    </div>
                                 ))}
+                                
+                                {/* Infinite scroll trigger */}
+                                <div ref={refetchDetectRef} className="h-10" />
+                                
+                                {/* Loading indicator for next page */}
+                                {isFetchingNextPage && (
+                                    <div className="flex justify-center items-center py-8">
+                                        <Loader2 className="w-8 h-8 text-brand-600 animate-spin" />
+                                    </div>
+                                )}
                             </div>
                         )}
                     </main>

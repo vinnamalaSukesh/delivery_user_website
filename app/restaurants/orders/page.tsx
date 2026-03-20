@@ -14,7 +14,13 @@ export default function OrdersPage() {
     queryFn: async () => {
       const res = await api.get('/orders/customer')
       return res.data
-    }
+    },
+    staleTime: 1000 * 60 * 2, // 2 minutes (orders might update more frequently)
+    gcTime: 1000 * 60 * 5,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: 1,
   })
 
   const orders = (data?.sub_orders || []).map((subOrder: any) => {

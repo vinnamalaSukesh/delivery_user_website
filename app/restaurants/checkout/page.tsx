@@ -68,7 +68,13 @@ export default function CheckoutPage() {
 
     const { data: addressesData } = useQuery({
         queryKey: ['addresses'],
-        queryFn: () => api.get('/address/')
+        queryFn: () => api.get('/address/'),
+        staleTime: 1000 * 60 * 5,
+        gcTime: 1000 * 60 * 10,
+        refetchOnMount: false,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+        retry: 1,
     })
     const addresses = addressesData?.data || []
 
@@ -139,7 +145,7 @@ export default function CheckoutPage() {
                     onSuccess: () => {
                         setCart(null);
                         queryClient.invalidateQueries({queryKey: ['get-cart', 'food']});
-                        router.push('/orders')
+                        // router.push('/orders')
                     },
                     onError: (error: string) => {
                         toast.error(error)

@@ -30,3 +30,17 @@ export interface MenuDetails {
         }[];
     }[]
 }
+export interface MenuItem {
+    id: string;
+    name: string;
+    description: string;
+    price: number;
+    images?: string[];
+    restaurant_id: string;
+    category_id: string;
+    is_veg: boolean;
+    is_contains_egg: boolean;
+    spice_level: 'none' | 'mild' | 'medium' | 'hot';
+    is_available: boolean;
+    variants: number
+}
