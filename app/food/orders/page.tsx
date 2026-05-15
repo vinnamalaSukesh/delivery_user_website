@@ -132,7 +132,7 @@ export default function OrdersPage() {
                           ))}
                       </div>
                       <div className="flex justify-end">
-                        <Link href={`/restaurants/orders/${order.parentOrder?._id || order.order?.id}`} className="text-brand-600 dark:text-brand-400 text-sm font-semibold flex items-center gap-1 hover:underline">
+                        <Link href={`/food/orders/${order.parentOrder?._id || order.order?.id}`} className="text-brand-600 dark:text-brand-400 text-sm font-semibold flex items-center gap-1 hover:underline">
                             View Details <ChevronRight className="w-4 h-4" />
                         </Link>
                       </div>
@@ -198,7 +198,7 @@ export default function OrdersPage() {
                     <Calendar className="w-16 h-16 text-gray-300 dark:text-gray-700 mb-4" />
                     <h3 className="text-lg font-semibold text-gray-900 dark:text-white">No reservations</h3>
                     <p className="text-gray-500 text-sm mt-1 mb-6">You haven't made any table reservations yet.</p>
-                    <Link href="/restaurants" className="px-6 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-full font-semibold transition-colors">
+                    <Link href="/food?type=reservation" className="px-6 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-full font-semibold transition-colors">
                         Find a Table
                     </Link>
                 </div>

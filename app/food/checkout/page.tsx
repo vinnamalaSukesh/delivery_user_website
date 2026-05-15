@@ -176,7 +176,7 @@ export default function CheckoutPage() {
             }
             setCart(null);
             queryClient.invalidateQueries({queryKey: ['get-cart', 'food']});
-            router.push('/orders')
+            router.push('/food/orders')
         },
         onError: (error) => {
             console.error('Failed to place order:', error);

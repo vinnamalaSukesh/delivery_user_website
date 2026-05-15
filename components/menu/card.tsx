@@ -33,7 +33,7 @@ const MenuItemCard = ({ item, cartItem, onUpdateCart, onSelectVariant }: MenuIte
     const quantity = cartItem?.quantity || 0;
 
     const getItemFullDetails = async () => {
-        const response = await api.get(`/food/menu/${item.id}`);
+        const response = await api.get(`/food/menu/menu/${item.id}`);
         return response.data;
     };
     
@@ -58,7 +58,7 @@ const MenuItemCard = ({ item, cartItem, onUpdateCart, onSelectVariant }: MenuIte
     
     return (
         <Link 
-            href={`/restaurants/${item.restaurant_id}?highlight_item=${item.id}`} 
+            href={`/food/${item.restaurant_id}?highlight_item=${item.id}`} 
             className="block shrink-0 w-72 md:w-80"
         >
             <div className={`

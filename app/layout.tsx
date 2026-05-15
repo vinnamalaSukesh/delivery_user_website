@@ -4,7 +4,6 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import Footer from "@/components/footer";
 import { Provider as TanstackQueryProvider } from "@/components/provider";
-import ThemeColorProvider from '../components/themeProvider'
 import { ThemeProvider } from "next-themes";
 import Script from "next/script";
 import { LoginSidebarProvider } from "@/components/LoginSidebarContext";
@@ -41,11 +40,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <Toaster richColors position="bottom-right" />
               <TanstackQueryProvider>
                 <LoginSidebarProvider>
-                  <ThemeColorProvider>
                     {/* <Header /> */}
                     {children}
                     <Footer/>
-                  </ThemeColorProvider>
                 </LoginSidebarProvider>
               </TanstackQueryProvider>
           </ThemeProvider>

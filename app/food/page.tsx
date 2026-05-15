@@ -72,7 +72,7 @@ export const RestaurantCard = memo(({ restaurant, lat, lng }: { restaurant: Rest
       <div className="flex flex-1 flex-col p-4">
         
         <div className="mb-1 flex items-start justify-between">
-          <Link href={`/restaurants/${restaurant.restaurant_id}`} className="block">
+          <Link href={`/food/${restaurant.restaurant_id}`} className="block">
             <h3 className="line-clamp-1 text-lg font-bold text-zinc-900 transition-colors group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-400">
               {restaurant.name}
             </h3>
@@ -107,7 +107,7 @@ export const RestaurantCard = memo(({ restaurant, lat, lng }: { restaurant: Rest
 
           {/* View Menu Button */}
           <Link 
-            href={`/restaurants/${restaurant.restaurant_id}`} 
+            href={`/food/${restaurant.restaurant_id}`} 
             className="flex items-center gap-1 text-sm font-bold text-brand-600 transition-all hover:gap-2 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
           >
             View Menu <ArrowRight size={16} />

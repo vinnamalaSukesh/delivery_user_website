@@ -53,7 +53,7 @@ export default function Footer() {
             <h3 className="text-white font-semibold mb-4">Quick Links</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/restaurants" className="hover:text-green-500 transition">
+                <Link href="/food" className="hover:text-green-500 transition">
                   Browse Restaurants
                 </Link>
               </li>

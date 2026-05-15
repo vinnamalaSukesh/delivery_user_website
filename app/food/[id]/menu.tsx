@@ -90,7 +90,7 @@ export const MenuCard = memo(({ item, cartItem, onUpdateCart, onSelectVariant }:
     })();
 
     const getItemFullDetails = async () => {
-        const response = await api.get(`/food/menu/${item.id}`);
+        const response = await api.get(`/food/menu/menu/${item.id}`);
         return response.data;
     };
 

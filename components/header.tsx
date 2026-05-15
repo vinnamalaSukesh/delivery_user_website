@@ -181,25 +181,12 @@ const UserMenu = ({ user, logout }: { user: UserType | null; logout: () => void 
 
   const isProfileIncomplete = !user.name || !user.email;
 
-  const handleDashboardClick = () => {
-    if (user?.roles && user.roles.length > 0) {
-      if(user.roles.length > 2) {
-         router.push('/login');
-      } else {
-         router.push(`/${user.roles[0]}/dashboard`);
-      }
-    } else {
-      router.push('/'); 
-    }
-    setIsOpen(false);
-  };
-
   const handleOrdersClick = () => {
-    router.push('/restaurants/orders');
+    router.push('/food/orders');
     setIsOpen(false);
   };
   const handleCartClick = () => {
-    router.push('/restaurants/checkout');
+    router.push('/food/checkout');
     setIsOpen(false);
   }
 
@@ -255,7 +242,7 @@ const UserMenu = ({ user, logout }: { user: UserType | null; logout: () => void 
           )}
           <div className="py-2">
             <button 
-              onClick={handleDashboardClick}
+              onClick={() => router.push('/profile')}
               className="flex items-center w-full gap-4 px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-gray-700 hover:text-green-600 dark:hover:text-green-400 rounded-lg transition"
             >
               <FontAwesomeIcon icon={faUser}/>

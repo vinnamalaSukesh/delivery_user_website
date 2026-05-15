@@ -1,10 +1,10 @@
 "use client";
 
-import { RestaurantCard } from "@/app/restaurants/page";
+import { RestaurantCard } from "@/app/food/page";
 import MenuItemCard from "@/components/menu/card";
 import api from "@/components/request";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useSearchParams, useParams } from "next/navigation";
+import { useSearchParams, useParams, useRouter, usePathname } from "next/navigation";
 import { useState, useEffect, useMemo } from "react";
 import { useCartStore } from "@/store/cart";
 import { AddonGroup, Cart, CartItem } from "@/types/cart";
@@ -13,6 +13,8 @@ import VariantSelectionModal from "@/components/menu/variantSelectionModal";
 const SearchPage = () => {
     const searchParams = useSearchParams();
     const params = useParams();
+    const router = useRouter();
+    const pathname = usePathname();
     const query = searchParams.get('q') || '';
     const type = params.type;
     const [restaurantsRef, setRestaurantsRef] = useState<HTMLDivElement | null>(null);
@@ -21,6 +23,7 @@ const SearchPage = () => {
     const [locationError, setLocationError] = useState<string | null>(null);
     const [isVariantModalOpen, setIsVariantModalOpen] = useState(false);
     const [selectedMenuItem, setSelectedMenuItem] = useState<any | null>(null);
+    const [searchInput, setSearchInput] = useState(query);
     
     const queryClient = useQueryClient();
     const { cart, setCart } = useCartStore();
@@ -44,6 +47,26 @@ const SearchPage = () => {
             setLocationError("Geolocation is not supported");
         }
     }, []);
+
+    useEffect(() => {
+        setSearchInput(query);
+    }, [query]);
+
+    const handleSearchSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        const nextQuery = searchInput.trim();
+        const nextParams = new URLSearchParams(searchParams.toString());
+
+        if (nextQuery) {
+            nextParams.set('q', nextQuery);
+        } else {
+            nextParams.delete('q');
+        }
+
+        const qs = nextParams.toString();
+        router.push(qs ? `${pathname}?${qs}` : pathname);
+    };
 
     // Fetch cart data
     const { data: cartData, isLoading: isCartLoading } = useQuery<Cart>({
@@ -224,26 +247,68 @@ const SearchPage = () => {
         }, {} as Record<string, CartItem>);
     }, [cart?.items]);
 
+    const searchForm = (
+        <form onSubmit={handleSearchSubmit} className="mb-5">
+            <div className="flex w-full gap-2">
+                <input
+                    type="text"
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    placeholder="Search restaurants or dishes"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-slate-700"
+                />
+                <button
+                    type="submit"
+                    className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+                >
+                    Search
+                </button>
+            </div>
+        </form>
+    );
+
     
 
     if (type !== 'global') {
-        return <div className="text-center p-8 text-brand-700 dark:text-brand-300">Search for this category is not yet available.</div>
+        return (
+            <main className="container mx-auto p-4 md:p-6 lg:p-8 pt-[10vh] min-h-screen">
+                {searchForm}
+                <div className="text-center p-8 text-brand-700 dark:text-brand-300">Search for this category is not yet available.</div>
+            </main>
+        );
     }
 
     if (!location && !locationError) {
-        return <div className="text-center p-8 text-brand-700 dark:text-brand-300">Getting your location...</div>;
+        return (
+            <main className="container mx-auto p-4 md:p-6 lg:p-8 pt-[10vh] min-h-screen">
+                {searchForm}
+                <div className="text-center p-8 text-brand-700 dark:text-brand-300">Getting your location...</div>
+            </main>
+        );
     }
 
     if (locationError) {
-        return <div className="text-center p-8 text-brand-700 dark:text-brand-300">Location access is required for search. Please enable location services.</div>;
+        return (
+            <main className="container mx-auto p-4 md:p-6 lg:p-8 pt-[10vh] min-h-screen">
+                {searchForm}
+                <div className="text-center p-8 text-brand-700 dark:text-brand-300">Location access is required for search. Please enable location services.</div>
+            </main>
+        );
     }
 
     if (isLoadingRestaurants || isLoadingMenuItems) {
-        return <div className="text-center p-8 text-brand-700 dark:text-brand-300">Loading results...</div>;
+        return (
+            <main className="container mx-auto p-4 md:p-6 lg:p-8 pt-[10vh] min-h-screen">
+                {searchForm}
+                <div className="text-center p-8 text-brand-700 dark:text-brand-300">Loading results...</div>
+            </main>
+        );
     }
 
     return (
-        <main className="container mx-auto p-4 md:p-6 lg:p-8 pt-[10vh] min-h-screen">
+        <main className="container mx-auto p-4 md:p-6 lg:p-8 pt-[10vh] mt-[10vh] min-h-screen">
+            {searchForm}
+
             <h1 className="text-2xl md:text-3xl font-bold mb-6 text-brand-900 dark:text-brand-100">
                 {query ? `Search results for "${query}"` : 'Nearby Restaurants and Dishes'}
             </h1>

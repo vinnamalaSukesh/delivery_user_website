@@ -155,7 +155,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 md:grid-cols-3">
           
           {/* Card 1: Delivery */}
-          <a href="/restaurants?type=delivery" className="group relative h-[320px] w-full overflow-hidden rounded-[2.5rem] bg-white shadow-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand-900/20 md:col-span-1 border-4 border-white dark:border-zinc-800">
+          <a href="/food?type=delivery" className="group relative h-[320px] w-full overflow-hidden rounded-[2.5rem] bg-white shadow-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand-900/20 md:col-span-1 border-4 border-white dark:border-zinc-800">
             <div 
               className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-110"
               style={{ backgroundImage: "url('/delivery.jpg')" }} 
@@ -177,7 +177,7 @@ export default function Home() {
           </a>
 
           {/* Card 2: Take Away */}
-          <a href="/restaurants?type=takeaway" className="group relative h-[320px] w-full overflow-hidden rounded-[2.5rem] bg-white shadow-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand-900/20 md:col-span-1 border-4 border-white dark:border-zinc-800">
+          <a href="/food?type=takeaway" className="group relative h-[320px] w-full overflow-hidden rounded-[2.5rem] bg-white shadow-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand-900/20 md:col-span-1 border-4 border-white dark:border-zinc-800">
             <div 
               className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-110"
               style={{ backgroundImage: "url('/take-away.jpg')" }} 
@@ -199,7 +199,7 @@ export default function Home() {
           </a>
 
           {/* Card 3: Dine In */}
-          <a href="/restaurants?type=reservation" className="group relative h-[320px] w-full overflow-hidden rounded-[2.5rem] bg-white shadow-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand-900/20 md:col-span-1 border-4 border-white dark:border-zinc-800">
+          <a href="/food?type=reservation" className="group relative h-[320px] w-full overflow-hidden rounded-[2.5rem] bg-white shadow-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand-900/20 md:col-span-1 border-4 border-white dark:border-zinc-800">
             <div 
               className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-110"
               style={{ backgroundImage: "url('/table-booking.png')" }} 
