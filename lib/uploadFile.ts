@@ -1,19 +1,34 @@
 import axios from "axios";
+import api from "@/components/request";
 
-export const uploadFile = async (file: File, setIsFileUploading: React.Dispatch<React.SetStateAction<{ [key: string]: boolean }>>, type: string) => {
-    setIsFileUploading(prev => ({ ...prev, [type]: true }));
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset",process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "");
-    formData.append("resource_type", "auto");
+export const uploadFile = async (file: File, setIsFileUploading?: React.Dispatch<React.SetStateAction<{ [key: string]: boolean }>>, type?: string) => {
+    if (setIsFileUploading && type) {
+        setIsFileUploading(prev => ({ ...prev, [type]: true }));
+    }
+    const uniqueFilename = `${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
     try {
-    const response = await axios.post(
-        process.env.NEXT_PUBLIC_CLOUDINARY_API_URL || "",
-        formData
-    );
-    return response.data.secure_url;
+        const { data } = await api.post('/files/upload', {
+            filename: uniqueFilename,
+            content_type: file.type || 'application/octet-stream'
+        });
+        const { upload_url } = data;
+
+        if (upload_url.includes('/files/local-upload/')) {
+            const formData = new FormData();
+            formData.append('file', file);
+            await axios.put(upload_url, formData);
+        } else {
+            await axios.put(upload_url, file, {
+                headers: { 'Content-Type': file.type || 'application/octet-stream' }
+            });
+        }
+
+        const { data: urlData } = await api.get(`/files/url/${encodeURIComponent(uniqueFilename)}`);
+        return urlData.url.startsWith('/')
+            ? `${process.env.NEXT_PUBLIC_API_URL}${urlData.url}`
+            : urlData.url;
     } catch (error) {
-    console.error(`Error uploading file: ${file.name}`, error);
-    throw new Error("File upload failed");
+        console.error(`Error uploading file: ${file.name}`, error);
+        throw new Error("File upload failed");
     }
 };

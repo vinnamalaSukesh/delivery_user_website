@@ -27,7 +27,7 @@ const CartButton = () => {
   
   useEffect(() => {
     let type = null;
-    if (pathname.includes('restaurants')) type = 'food';
+    if (pathname.includes('food')) type = 'food';
     else if (pathname.includes('groceries')) type = 'grocery';
     else if (pathname.includes('pharma')) type = 'pharmacy';
     setCartType(type);
@@ -65,7 +65,7 @@ const CartButton = () => {
     if (!type) return '';
     switch (type) {
       case 'food':
-        return 'restaurants';
+        return 'food';
       case 'grocery':
         return 'groceries';
       case 'pharmacy':
