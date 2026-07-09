@@ -4,6 +4,7 @@ import api from "@/components/request"
 import { useQuery } from "@tanstack/react-query"
 import { useParams, useRouter } from "next/navigation"
 import { ArrowLeft, MapPin, Receipt, Clock, CheckCircle2, XCircle, AlertCircle, ShoppingBag, CreditCard, Phone } from "lucide-react"
+import ReviewForm, { SubmittedReview } from "@/components/reviews/reviewForm"
 
 function Page() {
   const params = useParams()
@@ -23,6 +24,22 @@ function Page() {
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     retry: 1,
+  })
+
+  const subOrderIds: string[] = (order?.sub_orders || []).map((subOrder: any) => subOrder._id)
+
+  const { data: reviewsBySubOrder } = useQuery({
+    queryKey: ['order-reviews', subOrderIds],
+    queryFn: async () => {
+      const results = await Promise.all(
+        subOrderIds.map((subOrderId) => api.get(`/reviews/order/${subOrderId}`).then((res) => res.data))
+      )
+      return subOrderIds.reduce((map: Record<string, any>, subOrderId, idx) => {
+        map[subOrderId] = results[idx]
+        return map
+      }, {})
+    },
+    enabled: subOrderIds.length > 0 && order?.order?.status === 'delivered',
   })
 
   if (isLoading) {
@@ -127,6 +144,22 @@ function Page() {
                                         </div>
                                     ))}
                                 </div>
+
+                                {orderDetails.status === 'delivered' && (
+                                    reviewsBySubOrder?.[subOrder._id] ? (
+                                        <SubmittedReview review={reviewsBySubOrder[subOrder._id]} />
+                                    ) : (
+                                        <ReviewForm
+                                            subOrderId={subOrder._id}
+                                            restaurantId={subOrder.restaurant?.id}
+                                            isDelivery={orderDetails.order_type === 'delivery'}
+                                            items={(subOrder.items || []).map((itemObj: any) => ({
+                                                itemId: itemObj.item?.id,
+                                                name: itemObj.name,
+                                            }))}
+                                        />
+                                    )
+                                )}
                             </div>
                         ))}
                     </div>

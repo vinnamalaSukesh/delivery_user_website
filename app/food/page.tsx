@@ -101,7 +101,7 @@ export const RestaurantCard = memo(({ restaurant, lat, lng }: { restaurant: Rest
               </div>
             )}
             {lat && lng && (
-              <span>{calculateDistance(lat, lng, restaurant.location_coordinates[1], restaurant.location_coordinates[0])} km away</span>
+              <span>{calculateDistance(lat, lng, restaurant.location_coordinates.lat, restaurant.location_coordinates.long)} km away</span>
             )}
           </div>
 

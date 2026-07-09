@@ -21,7 +21,7 @@ export interface Restaurant {
   rating: number;
   review_count: number;
   images: string[];
-  location_coordinates: [number, number];
+  location_coordinates: { long: number; lat: number };
 }
 export interface RestaurantDetail {
     restaurant_id: string
@@ -33,7 +33,7 @@ export interface RestaurantDetail {
     state: string;
     pincode: string;
     google_maps_link: string;
-    location_coordinates: [number, number];
+    location_coordinates: { long: number; lat: number };
     contact_no: string;
     opening_time: string;
     closing_time: string;

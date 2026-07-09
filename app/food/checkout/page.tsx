@@ -3,16 +3,25 @@
 import { useCartStore } from "@/store/cart"
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query"
 import api from "@/components/request"
-import { Minus, Plus, ArrowLeft, MapPin, Check, Plus as PlusIcon, Clock } from "lucide-react"
+import { Minus, Plus, ArrowLeft, MapPin, Check, Plus as PlusIcon, Clock, TicketPercent, Wallet as WalletIcon, X } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import { openRazorpayWindow } from "@/lib/paymentHandlers";
+import { openPaymentGateway, type PaymentGateway } from "@/lib/paymentHandlers";
+import { useConfigStore } from "@/store/config";
+
+const GATEWAY_LABELS: Record<string, string> = {
+    razorpay: 'Razorpay',
+    stripe: 'Card',
+    paypal: 'PayPal',
+}
 
 export default function CheckoutPage() {
     const { cart, setCart } = useCartStore()
+    const { config } = useConfigStore()
+    const paymentGateway = config?.payment_gateway as PaymentGateway | undefined
     const router = useRouter()
     const queryClient = useQueryClient()
     const [step, setStep] = useState(1)
@@ -54,8 +63,104 @@ export default function CheckoutPage() {
 
     const subtotal = currentStoreItems.reduce((acc: number, item: any) => acc + (item.price * item.quantity), 0) || 0
     const deliveryFee = orderType === 'delivery' ? 40 : 0
-    const platformFee = 10 
-    const total = subtotal + deliveryFee + platformFee
+    const platformFee = 10
+
+    const [selectedCoupon, setSelectedCoupon] = useState<any>(null)
+    const [nearbyRegions, setNearbyRegions] = useState<{ id: string, name: string, code: string }[]>([])
+    const [locationStatus, setLocationStatus] = useState<'idle' | 'detecting' | 'detected' | 'denied' | 'unsupported' | 'no-match'>('idle')
+
+    const detectLocationMutation = useMutation({
+        mutationFn: (coords: { latitude: number, longitude: number }) => api.post('/coupons/nearby-region', coords),
+        onSuccess: (data) => {
+            const regions = Array.isArray(data?.data?.regions) ? data.data.regions : []
+            setNearbyRegions(regions)
+            setLocationStatus(regions.length > 0 ? 'detected' : 'no-match')
+        },
+        onError: () => {
+            setLocationStatus('no-match')
+            toast.error("Couldn't resolve your location to a delivery region")
+        }
+    })
+
+    const handleDetectLocation = () => {
+        if (!('geolocation' in navigator)) {
+            setLocationStatus('unsupported')
+            return
+        }
+        setLocationStatus('detecting')
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                detectLocationMutation.mutate({
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude
+                })
+            },
+            () => {
+                setLocationStatus('denied')
+                toast.error("Location permission denied")
+            }
+        )
+    }
+
+    const { data: couponsData } = useQuery({
+        queryKey: ['coupons-available', activeStoreId, nearbyRegions.map(r => r.id).join(',')],
+        queryFn: () => api.post('/coupons/available', {
+            ...(activeStoreId ? { restaurants: [activeStoreId] } : {}),
+            ...(nearbyRegions.length > 0 ? { regions: nearbyRegions.map(r => r.id) } : {})
+        }),
+        enabled: !!activeStoreId,
+        staleTime: 1000 * 60 * 2,
+        gcTime: 1000 * 60 * 5,
+    })
+    const availableCoupons = Array.isArray(couponsData?.data) ? couponsData.data : []
+
+    const couponDiscount = useMemo(() => {
+        if (!selectedCoupon) return 0
+        if (subtotal < (selectedCoupon.min_order_value || 0)) return 0
+        if (selectedCoupon.discount_type === 'PERCENTAGE') {
+            let discount = subtotal * (selectedCoupon.discount_value / 100)
+            if (selectedCoupon.max_discount_amount) discount = Math.min(discount, selectedCoupon.max_discount_amount)
+            return Math.round(discount)
+        }
+        if (selectedCoupon.discount_type === 'FLAT_AMOUNT') {
+            return Math.min(selectedCoupon.discount_value, subtotal)
+        }
+        if (selectedCoupon.discount_type === 'FREE_DELIVERY') {
+            return deliveryFee
+        }
+        return 0
+    }, [selectedCoupon, subtotal, deliveryFee])
+
+    const isCouponEligible = (coupon: any) => subtotal >= (coupon.min_order_value || 0)
+
+    // Deselect the coupon if the cart changes and it's no longer eligible
+    useEffect(() => {
+        if (selectedCoupon && !isCouponEligible(selectedCoupon)) {
+            setSelectedCoupon(null)
+        }
+    }, [subtotal])
+
+    const { data: walletData } = useQuery({
+        queryKey: ['wallet-balance'],
+        queryFn: () => api.get('/coupons/wallet'),
+        staleTime: 1000 * 60,
+        gcTime: 1000 * 60 * 5,
+    })
+    const walletBalance = walletData?.data?.balance || 0
+
+    const [useWalletBalance, setUseWalletBalance] = useState(false)
+
+    const amountAfterCoupon = Math.max(0, subtotal + deliveryFee + platformFee - couponDiscount)
+    const walletAmountUsed = useWalletBalance ? Math.min(walletBalance, amountAfterCoupon) : 0
+
+    // Turn off wallet usage if the balance is no longer available
+    useEffect(() => {
+        if (useWalletBalance && walletBalance <= 0) {
+            setUseWalletBalance(false)
+        }
+    }, [walletBalance])
+
+    const total = Math.max(0, amountAfterCoupon - walletAmountUsed)
 
     const minPickupTime = useMemo(() => {
         const maxPrepTime = currentStoreItems.reduce((max: number, item: any) => {
@@ -137,15 +242,16 @@ export default function CheckoutPage() {
     const orderMutation = useMutation({
         mutationFn: (payload: any) => api.post('/orders/create', payload),
         onSuccess: async (data) => {
-            // If online payment, open payment gateway
-            if (paymentMethod === 'online' && data.data.razorpay_order_id) {
-                openRazorpayWindow({
+            // If online payment, open the Razorpay gateway
+            if (paymentMethod === 'online' && data.data.payment_required) {
+                openPaymentGateway(paymentGateway, {
                     orderData: data.data,
                     currentStoreItems,
                     onSuccess: () => {
                         setCart(null);
                         queryClient.invalidateQueries({queryKey: ['get-cart', 'food']});
-                        // router.push('/orders')
+                        queryClient.invalidateQueries({queryKey: ['wallet-balance']});
+                        router.push('/food/orders')
                     },
                     onError: (error: string) => {
                         toast.error(error)
@@ -176,6 +282,7 @@ export default function CheckoutPage() {
             }
             setCart(null);
             queryClient.invalidateQueries({queryKey: ['get-cart', 'food']});
+            queryClient.invalidateQueries({queryKey: ['wallet-balance']});
             router.push('/food/orders')
         },
         onError: (error) => {
@@ -226,7 +333,8 @@ export default function CheckoutPage() {
             delivery_fee: deliveryFee,
             tax_fee: 0,
             platform_fee: platformFee,
-            coupons_discount: 0,
+            coupons_discount: couponDiscount,
+            wallet_amount_used: walletAmountUsed,
             total_price: total,
             final_price: total,
             address_id: orderType === 'delivery' ? selectedAddressId : null,
@@ -234,7 +342,6 @@ export default function CheckoutPage() {
             instructions: '',
         }
         orderMutation.mutate(payload)
-        router.push('/orders')
     }
     
     if (!cart || !cart.items || cart.items.length === 0) {
@@ -351,6 +458,110 @@ export default function CheckoutPage() {
                         </div>
                     </div>
 
+                    {activeStoreId && (
+                        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-gray-800">
+                            <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
+                                <h2 className="font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2">
+                                    <TicketPercent size={20} />
+                                    Coupons for you
+                                </h2>
+                                {locationStatus === 'detected' ? (
+                                    <span className="text-xs font-medium text-green-600 dark:text-green-400 flex items-center gap-1">
+                                        <Check size={14} /> Delivering to {nearbyRegions.map(r => r.name).join(', ')}
+                                    </span>
+                                ) : (
+                                    <button
+                                        onClick={handleDetectLocation}
+                                        disabled={locationStatus === 'detecting'}
+                                        className="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline disabled:opacity-50 flex items-center gap-1"
+                                    >
+                                        <MapPin size={14} />
+                                        {locationStatus === 'detecting' ? 'Detecting location...' : 'Detect my location for regional offers'}
+                                    </button>
+                                )}
+                            </div>
+                            {locationStatus === 'unsupported' && (
+                                <p className="text-xs text-red-500 mb-3">Location detection isn't supported in this browser.</p>
+                            )}
+                            {locationStatus === 'denied' && (
+                                <p className="text-xs text-red-500 mb-3">Location permission denied — enable it in your browser settings to see regional offers.</p>
+                            )}
+                            {locationStatus === 'no-match' && (
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">No regional offers available at your current location.</p>
+                            )}
+                            {availableCoupons.length === 0 ? (
+                                <p className="text-sm text-gray-500 dark:text-gray-400">No coupons available right now.</p>
+                            ) : (
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                {availableCoupons.map((coupon: any) => {
+                                    const isSelected = selectedCoupon?._id === coupon._id
+                                    const eligible = isCouponEligible(coupon)
+                                    return (
+                                        <div
+                                            key={coupon._id}
+                                            className={`rounded-xl border-2 p-4 transition-all ${isSelected ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20' : 'border-gray-200 dark:border-gray-700'} ${!eligible ? 'opacity-50' : ''}`}
+                                        >
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div>
+                                                    <p className="font-extrabold text-brand-700 dark:text-brand-300 tracking-wide">{coupon.code}</p>
+                                                    <p className="text-sm text-gray-700 dark:text-gray-300 mt-1">
+                                                        {coupon.discount_type === 'PERCENTAGE' && `${coupon.discount_value}% off`}
+                                                        {coupon.discount_type === 'FLAT_AMOUNT' && `₹${coupon.discount_value} off`}
+                                                        {coupon.discount_type === 'FREE_DELIVERY' && 'Free delivery'}
+                                                        {coupon.max_discount_amount ? ` (up to ₹${coupon.max_discount_amount})` : ''}
+                                                    </p>
+                                                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                                        {eligible ? `Min order ₹${coupon.min_order_value}` : `Add ₹${coupon.min_order_value - subtotal} more to unlock`}
+                                                    </p>
+                                                </div>
+                                                {isSelected ? (
+                                                    <button
+                                                        onClick={() => setSelectedCoupon(null)}
+                                                        className="p-1.5 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-300 hover:bg-brand-200 dark:hover:bg-brand-900/60 transition-colors"
+                                                    >
+                                                        <X size={16} />
+                                                    </button>
+                                                ) : (
+                                                    <button
+                                                        onClick={() => eligible && setSelectedCoupon(coupon)}
+                                                        disabled={!eligible}
+                                                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-slate-700 disabled:cursor-not-allowed transition-colors"
+                                                    >
+                                                        Apply
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                            )}
+                        </div>
+                    )}
+
+                    {activeStoreId && (
+                        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-gray-800">
+                            <label className={`flex items-center justify-between gap-3 ${walletBalance <= 0 ? 'opacity-50' : 'cursor-pointer'}`}>
+                                <span className="flex items-center gap-2 font-bold text-lg text-gray-900 dark:text-white">
+                                    <WalletIcon size={20} />
+                                    Use Wallet Balance
+                                </span>
+                                <div className="flex items-center gap-3">
+                                    <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                                        ₹{walletBalance} available
+                                    </span>
+                                    <input
+                                        type="checkbox"
+                                        checked={useWalletBalance}
+                                        disabled={walletBalance <= 0}
+                                        onChange={(e) => setUseWalletBalance(e.target.checked)}
+                                        className="w-5 h-5 text-brand-600 rounded focus:ring-brand-500 disabled:cursor-not-allowed"
+                                    />
+                                </div>
+                            </label>
+                        </div>
+                    )}
+
                     <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-gray-800">
                         <h2 className="font-bold text-lg mb-4 text-gray-900 dark:text-white">Bill Details</h2>
                         <div className="space-y-3 text-sm font-medium">
@@ -366,6 +577,28 @@ export default function CheckoutPage() {
                                 <span>Platform Fee</span>
                                 <span>₹{platformFee}</span>
                             </div>
+                            {couponDiscount > 0 && (
+                                <div className="flex justify-between text-green-600 dark:text-green-400">
+                                    <span className="flex items-center gap-1">
+                                        Coupon ({selectedCoupon?.code})
+                                        <button onClick={() => setSelectedCoupon(null)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                                            <X size={14} />
+                                        </button>
+                                    </span>
+                                    <span>-₹{couponDiscount}</span>
+                                </div>
+                            )}
+                            {walletAmountUsed > 0 && (
+                                <div className="flex justify-between text-green-600 dark:text-green-400">
+                                    <span className="flex items-center gap-1">
+                                        Wallet Balance
+                                        <button onClick={() => setUseWalletBalance(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                                            <X size={14} />
+                                        </button>
+                                    </span>
+                                    <span>-₹{walletAmountUsed}</span>
+                                </div>
+                            )}
                             <div className="border-t border-gray-100 dark:border-gray-800 pt-3 mt-3 flex justify-between font-black text-lg text-gray-900 dark:text-white">
                                 <span>To Pay</span>
                                 <span>₹{total}</span>
@@ -552,7 +785,9 @@ export default function CheckoutPage() {
                                         onChange={(e) => setPaymentMethod(e.target.value)}
                                         className="w-5 h-5 text-brand-600 focus:ring-brand-500"
                                     />
-                                    <span className="font-medium text-gray-900 dark:text-white">Pay Online</span>
+                                    <span className="font-medium text-gray-900 dark:text-white">
+                                        Pay Online{paymentGateway ? ` (${GATEWAY_LABELS[paymentGateway] || paymentGateway})` : ''}
+                                    </span>
                                 </label>
                                 <label className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all ${paymentMethod === 'cod' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20' : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-800/50'}`}>
                                     <input 
