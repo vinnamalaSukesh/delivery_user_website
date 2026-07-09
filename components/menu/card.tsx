@@ -7,6 +7,7 @@ import { useAuthStore } from "@/store/auth";
 import { useLoginSidebar } from "../LoginSidebarContext";
 import { useQuery } from "@tanstack/react-query";
 import api from "../request";
+import { useTranslations } from "next-intl";
 
 interface MenuItemCardProps {
     item: MenuItem;
@@ -16,6 +17,7 @@ interface MenuItemCardProps {
 }
 
 const MenuItemCard = ({ item, cartItem, onUpdateCart, onSelectVariant }: MenuItemCardProps) => {
+    const t = useTranslations('menuCard');
     const { user } = useAuthStore();
     const { openLoginSidebar } = useLoginSidebar();
     
@@ -80,7 +82,7 @@ const MenuItemCard = ({ item, cartItem, onUpdateCart, onSelectVariant }: MenuIte
                         />
                     ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                            <span className="text-gray-500 dark:text-gray-400 text-sm">No Image</span>
+                            <span className="text-gray-500 dark:text-gray-400 text-sm">{t('noImage')}</span>
                         </div>
                     )}
                     
@@ -102,7 +104,7 @@ const MenuItemCard = ({ item, cartItem, onUpdateCart, onSelectVariant }: MenuIte
                     {!item.is_available && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                             <span className="bg-red-600 text-white px-4 py-2 rounded-full font-semibold text-sm">
-                                Not Available
+                                {t('notAvailable')}
                             </span>
                         </div>
                     )}
@@ -110,7 +112,7 @@ const MenuItemCard = ({ item, cartItem, onUpdateCart, onSelectVariant }: MenuIte
                     {/* Egg Indicator */}
                     {item.is_contains_egg && (
                         <div className="absolute top-3 right-3 bg-yellow-400 text-yellow-900 px-2 py-1 rounded-md text-xs font-semibold">
-                            Contains Egg
+                            {t('containsEgg')}
                         </div>
                     )}
                 </div>
@@ -124,7 +126,7 @@ const MenuItemCard = ({ item, cartItem, onUpdateCart, onSelectVariant }: MenuIte
 
                     {/* Description */}
                     <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 min-h-10">
-                        {item.description || "Delicious dish prepared with care"}
+                        {item.description || t('defaultDescription')}
                     </p>
 
                     {/* Spice Level */}
@@ -150,7 +152,7 @@ const MenuItemCard = ({ item, cartItem, onUpdateCart, onSelectVariant }: MenuIte
                             </p>
                             {item.variants > 1 && (
                                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                                    {item.variants} variants available
+                                    {t('variantsAvailable', { count: item.variants })}
                                 </p>
                             )}
                         </div>
@@ -162,27 +164,27 @@ const MenuItemCard = ({ item, cartItem, onUpdateCart, onSelectVariant }: MenuIte
                                     onClick={handleRemoveClick}
                                 >
                                     <Trash2 size={16} />
-                                    Remove
+                                    {t('remove')}
                                 </button>
                             ) : (
-                                <button 
+                                <button
                                     className="flex items-center gap-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold text-sm transition-colors duration-200"
                                     onClick={handleAddClick}
                                 >
-                                    Add <Plus className="w-4 h-4" />
+                                    {t('add')} <Plus className="w-4 h-4" />
                                 </button>
                             )
                         )}
-                        
+
                         {item.is_available && !onUpdateCart && (
-                            <button 
+                            <button
                                 className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold text-sm transition-colors duration-200"
                                 onClick={(e) => {
                                     e.preventDefault();
                                     // No cart functionality - just navigate
                                 }}
                             >
-                                Add
+                                {t('add')}
                             </button>
                         )}
                     </div>

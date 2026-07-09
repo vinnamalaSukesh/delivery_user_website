@@ -7,6 +7,7 @@ import { AlertCircle, Loader2, Save, UserRound, Edit, X, ShoppingBag, ShoppingCa
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 type CustomerProfile = {
 	_id: string;
@@ -24,6 +25,7 @@ type ProfileForm = {
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function ProfilePage() {
+	const t = useTranslations("profile");
 	const { setUser } = useAuthStore();
 	const [form, setForm] = useState<ProfileForm>({ name: "", email: "" });
 	const [isEditing, setIsEditing] = useState(false);
@@ -64,7 +66,7 @@ export default function ProfilePage() {
 
 	const updateProfile = useMutation({
 		mutationFn: async () => {
-			if (!profile?._id) throw new Error("Missing profile id");
+			if (!profile?._id) throw new Error(t("missingProfileId"));
 
 			const payload = {
 				user_id: profile._id,
@@ -85,7 +87,7 @@ export default function ProfilePage() {
 				roles: ["customer"],
 				restaurant_id: null,
 			});
-			toast.success("Profile updated successfully");
+			toast.success(t("updateSuccess"));
 			refetch();
 			setIsEditing(false);
 		},
@@ -93,7 +95,7 @@ export default function ProfilePage() {
 			const msg =
 				typeof err === "string"
 					? err
-					: err?.error || err?.message || "Failed to update profile";
+					: err?.error || err?.message || t("updateFailed");
 			toast.error(msg);
 		},
 	});
@@ -112,11 +114,11 @@ export default function ProfilePage() {
 	const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		if (!isEmailValid) {
-			toast.error("Please enter a valid email address");
+			toast.error(t("invalidEmailToast"));
 			return;
 		}
 		if (!hasChanges) {
-			toast.message("No changes to save");
+			toast.message(t("noChangesToSave"));
 			return;
 		}
 		updateProfile.mutate();
@@ -127,7 +129,7 @@ export default function ProfilePage() {
 			<div className="min-h-screen bg-gray-50 dark:bg-slate-950 pt-24 px-4 flex items-center justify-center">
 				<div className="flex items-center gap-3 text-gray-700 dark:text-gray-200">
 					<Loader2 className="w-5 h-5 animate-spin" />
-					<span>Loading your profile...</span>
+					<span>{t("loadingProfile")}</span>
 				</div>
 			</div>
 		);
@@ -140,9 +142,9 @@ export default function ProfilePage() {
 					<div className="flex items-start gap-3 text-red-600 dark:text-red-400">
 						<AlertCircle className="w-5 h-5 mt-0.5" />
 						<div>
-							<p className="font-semibold">Unable to load profile</p>
+							<p className="font-semibold">{t("unableToLoad")}</p>
 							<p className="text-sm mt-1 text-red-500 dark:text-red-300">
-								{(error as any)?.error || "Please login and try again."}
+								{(error as any)?.error || t("loginAndTryAgain")}
 							</p>
 						</div>
 					</div>
@@ -152,13 +154,13 @@ export default function ProfilePage() {
 							onClick={() => refetch()}
 							className="rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-sm font-semibold text-white dark:text-slate-900"
 						>
-							Retry
+							{t("retry")}
 						</button>
 						<Link
 							href="/"
 							className="rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200"
 						>
-							Back to Home
+							{t("backToHome")}
 						</Link>
 					</div>
 				</div>
@@ -172,10 +174,10 @@ export default function ProfilePage() {
 				<div className="mb-6">
 					<h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
 						<UserRound className="w-6 h-6 text-brand-600" />
-						My Account
+						{t("title")}
 					</h1>
 					<p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
-						Manage your profile, orders, and preferences.
+						{t("subtitle")}
 					</p>
 				</div>
 
@@ -184,17 +186,17 @@ export default function ProfilePage() {
 					<div className="w-full md:w-64 shrink-0">
 						<div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
 							<div className="p-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-slate-800/30">
-								<p className="font-semibold text-gray-900 dark:text-white truncate">{profile.name || "User"}</p>
+								<p className="font-semibold text-gray-900 dark:text-white truncate">{profile.name || t("defaultUserName")}</p>
 								<p className="text-xs text-gray-500 dark:text-gray-400 truncate">+91 {profile.phone}</p>
 							</div>
 							<nav className="flex flex-col p-2 gap-1">
 								{[
-									{ href: "/profile", label: "Profile", icon: UserRound, active: true },
-									{ href: "/food/orders", label: "Orders", icon: ShoppingBag },
-									{ href: "/food/checkout", label: "Cart", icon: ShoppingCart },
-									{ href: "/wallet", label: "Wallet", icon: Wallet },
-									{ href: "/coupons", label: "Coupons & Gift Cards", icon: Gift },
-									{ href: "/offers", label: "Offers", icon: Tag },
+									{ href: "/profile", label: t("nav.profile"), icon: UserRound, active: true },
+									{ href: "/food/orders", label: t("nav.orders"), icon: ShoppingBag },
+									{ href: "/food/checkout", label: t("nav.cart"), icon: ShoppingCart },
+									{ href: "/wallet", label: t("nav.wallet"), icon: Wallet },
+									{ href: "/coupons", label: t("nav.couponsGiftCards"), icon: Gift },
+									{ href: "/offers", label: t("nav.offers"), icon: Tag },
 								].map(link => (
 									<Link key={link.href} href={link.href} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${link.active ? 'bg-brand-50 text-brand-600 dark:bg-brand-900/20 dark:text-brand-400 font-medium' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
 										<link.icon className="w-4 h-4" />
@@ -209,17 +211,17 @@ export default function ProfilePage() {
 					<div className="flex-1">
 						<div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-5 sm:p-6">
 							<div className="flex justify-between items-center mb-6">
-								<h2 className="text-lg font-bold text-gray-900 dark:text-white">Profile Details</h2>
+								<h2 className="text-lg font-bold text-gray-900 dark:text-white">{t("profileDetails")}</h2>
 								{!isEditing ? (
 									<button onClick={() => setIsEditing(true)} className="flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100 dark:bg-brand-900/20 dark:text-brand-400 dark:hover:bg-brand-900/40 px-3 py-1.5 rounded-lg transition-colors">
-										<Edit className="w-4 h-4" /> Edit
+										<Edit className="w-4 h-4" /> {t("edit")}
 									</button>
 								) : (
 									<button onClick={() => {
 										setIsEditing(false);
 										setForm({ name: profile.name || "", email: profile.email || "" });
 									}} className="flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 px-3 py-1.5 rounded-lg transition-colors">
-										<X className="w-4 h-4" /> Cancel
+										<X className="w-4 h-4" /> {t("cancel")}
 									</button>
 								)}
 							</div>
@@ -228,16 +230,16 @@ export default function ProfilePage() {
 								<div className="space-y-6">
 									<div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
 										<div>
-											<p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Phone Number</p>
+											<p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">{t("phoneNumber")}</p>
 											<p className="text-base text-gray-900 dark:text-gray-100 font-medium">+91 {profile.phone}</p>
 										</div>
 										<div>
-											<p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Name</p>
-											<p className="text-base text-gray-900 dark:text-gray-100 font-medium">{profile.name || "Not provided"}</p>
+											<p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">{t("name")}</p>
+											<p className="text-base text-gray-900 dark:text-gray-100 font-medium">{profile.name || t("notProvided")}</p>
 										</div>
 										<div className="sm:col-span-2">
-											<p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Email</p>
-											<p className="text-base text-gray-900 dark:text-gray-100 font-medium">{profile.email || "Not provided"}</p>
+											<p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">{t("email")}</p>
+											<p className="text-base text-gray-900 dark:text-gray-100 font-medium">{profile.email || t("notProvided")}</p>
 										</div>
 									</div>
 								</div>
@@ -245,7 +247,7 @@ export default function ProfilePage() {
 								<form onSubmit={handleSubmit} className="space-y-5">
 									<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 										<div>
-											<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Phone Number</label>
+											<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">{t("phoneNumber")}</label>
 											<div className="relative">
 												<span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-sm font-medium">+91</span>
 												<input
@@ -257,27 +259,27 @@ export default function ProfilePage() {
 										</div>
 
 										<div>
-											<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Name</label>
+											<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">{t("name")}</label>
 											<input
 												value={form.name}
 												onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-												placeholder="Enter your name"
+												placeholder={t("namePlaceholder")}
 												className="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
 											/>
 										</div>
 									</div>
 
 									<div>
-										<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Email</label>
+										<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">{t("email")}</label>
 										<input
 											type="email"
 											value={form.email}
 											onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-											placeholder="name@example.com"
+											placeholder={t("emailPlaceholder")}
 											className="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
 										/>
 										{!isEmailValid && (
-											<p className="mt-1.5 text-xs text-red-600 dark:text-red-400">Please enter a valid email address.</p>
+											<p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{t("invalidEmailInline")}</p>
 										)}
 									</div>
 
@@ -288,7 +290,7 @@ export default function ProfilePage() {
 											className="inline-flex items-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-5 py-2.5 text-sm font-semibold transition-colors"
 										>
 											{updateProfile.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-											Save Changes
+											{t("saveChanges")}
 										</button>
 									</div>
 								</form>

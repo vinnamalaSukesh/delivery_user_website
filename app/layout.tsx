@@ -3,10 +3,14 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import Footer from "@/components/footer";
+import Header from "@/components/header";
 import { Provider as TanstackQueryProvider } from "@/components/provider";
 import { ThemeProvider } from "next-themes";
 import Script from "next/script";
 import { LoginSidebarProvider } from "@/components/LoginSidebarContext";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
+import { RTL_LOCALES, type SupportedLocale } from "@/i18n/locales";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,22 +34,28 @@ export const viewport: Viewport = {
   userScalable: false
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode; }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode; }>) {
+  const locale = (await getLocale()) as SupportedLocale;
+  const messages = await getMessages();
+  const dir = RTL_LOCALES.includes(locale) ? "rtl" : "ltr";
+
   return (
-    <html lang="en" >
+    <html lang={locale} dir={dir}>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased w-full`}>
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
         <main className="min-h-screen flex flex-col items-start justify-start w-full">
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <Toaster richColors position="bottom-right" />
-              <TanstackQueryProvider>
-                <LoginSidebarProvider>
-                    {/* <Header /> */}
-                    {children}
-                    <Footer/>
-                </LoginSidebarProvider>
-              </TanstackQueryProvider>
-          </ThemeProvider>
+          <NextIntlClientProvider locale={locale} messages={messages}>
+            <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+              <Toaster richColors position="bottom-right" />
+                <TanstackQueryProvider>
+                  <LoginSidebarProvider>
+                      <Header />
+                      {children}
+                      <Footer/>
+                  </LoginSidebarProvider>
+                </TanstackQueryProvider>
+            </ThemeProvider>
+          </NextIntlClientProvider>
         </main>
       </body>
     </html>

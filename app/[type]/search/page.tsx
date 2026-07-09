@@ -9,8 +9,10 @@ import { useState, useEffect, useMemo } from "react";
 import { useCartStore } from "@/store/cart";
 import { AddonGroup, Cart, CartItem } from "@/types/cart";
 import VariantSelectionModal from "@/components/menu/variantSelectionModal";
+import { useTranslations } from 'next-intl';
 
 const SearchPage = () => {
+    const t = useTranslations('search');
     const searchParams = useSearchParams();
     const params = useParams();
     const router = useRouter();
@@ -254,14 +256,14 @@ const SearchPage = () => {
                     type="text"
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
-                    placeholder="Search restaurants or dishes"
+                    placeholder={t('searchPlaceholder')}
                     className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-slate-700"
                 />
                 <button
                     type="submit"
                     className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
                 >
-                    Search
+                    {t('searchButton')}
                 </button>
             </div>
         </form>
@@ -273,7 +275,7 @@ const SearchPage = () => {
         return (
             <main className="container mx-auto p-4 md:p-6 lg:p-8 pt-[10vh] min-h-screen">
                 {searchForm}
-                <div className="text-center p-8 text-brand-700 dark:text-brand-300">Search for this category is not yet available.</div>
+                <div className="text-center p-8 text-brand-700 dark:text-brand-300">{t('categoryNotAvailable')}</div>
             </main>
         );
     }
@@ -282,7 +284,7 @@ const SearchPage = () => {
         return (
             <main className="container mx-auto p-4 md:p-6 lg:p-8 pt-[10vh] min-h-screen">
                 {searchForm}
-                <div className="text-center p-8 text-brand-700 dark:text-brand-300">Getting your location...</div>
+                <div className="text-center p-8 text-brand-700 dark:text-brand-300">{t('gettingLocation')}</div>
             </main>
         );
     }
@@ -291,7 +293,7 @@ const SearchPage = () => {
         return (
             <main className="container mx-auto p-4 md:p-6 lg:p-8 pt-[10vh] min-h-screen">
                 {searchForm}
-                <div className="text-center p-8 text-brand-700 dark:text-brand-300">Location access is required for search. Please enable location services.</div>
+                <div className="text-center p-8 text-brand-700 dark:text-brand-300">{t('locationRequired')}</div>
             </main>
         );
     }
@@ -300,7 +302,7 @@ const SearchPage = () => {
         return (
             <main className="container mx-auto p-4 md:p-6 lg:p-8 pt-[10vh] min-h-screen">
                 {searchForm}
-                <div className="text-center p-8 text-brand-700 dark:text-brand-300">Loading results...</div>
+                <div className="text-center p-8 text-brand-700 dark:text-brand-300">{t('loadingResults')}</div>
             </main>
         );
     }
@@ -310,11 +312,11 @@ const SearchPage = () => {
             {searchForm}
 
             <h1 className="text-2xl md:text-3xl font-bold mb-6 text-brand-900 dark:text-brand-100">
-                {query ? `Search results for "${query}"` : 'Nearby Restaurants and Dishes'}
+                {query ? t('resultsFor', { query }) : t('nearbyRestaurantsAndDishes')}
             </h1>
             <div className="flex flex-col space-y-3">
                 <section>
-                    <h2 className="text-xl md:text-2xl font-bold mb-4 text-brand-800 dark:text-brand-200">Restaurants</h2>
+                    <h2 className="text-xl md:text-2xl font-bold mb-4 text-brand-800 dark:text-brand-200">{t('restaurants')}</h2>
                     {allRestaurants && allRestaurants.length > 0 ? (
                         <div className="flex overflow-x-scroll space-x-4 pb-4 scrollbar-thin scrollbar-thumb-brand-400 scrollbar-track-brand-100 dark:scrollbar-thumb-brand-600 dark:scrollbar-track-brand-900">
                             {allRestaurants.map(restaurant => (
@@ -323,18 +325,18 @@ const SearchPage = () => {
                             {hasNextRestaurants && (
                                 <div ref={setRestaurantsRef} className="shrink-0 w-72 md:w-80 flex items-center justify-center">
                                     {isFetchingNextRestaurants && (
-                                        <div className="text-brand-600 dark:text-brand-400">Loading more...</div>
+                                        <div className="text-brand-600 dark:text-brand-400">{t('loadingMore')}</div>
                                     )}
                                 </div>
                             )}
                         </div>
                     ) : (
-                        <p className="text-brand-500 dark:text-brand-400">No restaurants found matching your search.</p>
+                        <p className="text-brand-500 dark:text-brand-400">{t('noRestaurantsFound')}</p>
                     )}
                 </section>
 
                 <section>
-                    <h2 className="text-xl md:text-2xl font-bold mb-4 text-brand-800 dark:text-brand-200">Dishes</h2>
+                    <h2 className="text-xl md:text-2xl font-bold mb-4 text-brand-800 dark:text-brand-200">{t('dishes')}</h2>
                      {allMenuItems && allMenuItems.length > 0 ? (
                         <div className="flex overflow-x-scroll space-x-4 pb-4 scrollbar-thin scrollbar-thumb-brand-400 scrollbar-track-brand-100 dark:scrollbar-thumb-brand-600 dark:scrollbar-track-brand-900">
                             {allMenuItems.map(item => (
@@ -349,13 +351,13 @@ const SearchPage = () => {
                             {hasNextMenuItems && (
                                 <div ref={setMenuItemsRef} className="shrink-0 w-72 md:w-80 flex items-center justify-center">
                                     {isFetchingNextMenuItems && (
-                                        <div className="text-brand-600 dark:text-brand-400">Loading more...</div>
+                                        <div className="text-brand-600 dark:text-brand-400">{t('loadingMore')}</div>
                                     )}
                                 </div>
                             )}
                         </div>
                     ) : (
-                        <p className="text-brand-500 dark:text-brand-400">No dishes found matching your search.</p>
+                        <p className="text-brand-500 dark:text-brand-400">{t('noDishesFound')}</p>
                     )}
                 </section>
             </div>

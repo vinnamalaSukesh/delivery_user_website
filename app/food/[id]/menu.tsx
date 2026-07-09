@@ -13,6 +13,7 @@ import { AddonGroup, Cart, CartItem } from "@/types/cart"
 import VariantSelectionModal from "@/components/menu/variantSelectionModal"
 import { useAuthStore } from "@/store/auth"
 import { useLoginSidebar } from "@/components/LoginSidebarContext"
+import { useTranslations } from "next-intl"
 
 interface Categories {
     _id: string;
@@ -30,11 +31,12 @@ interface FilterState {
 }
 
 const SpiceIndicator = ({ level }: { level: string }) => {
+    const t = useTranslations('food.menu');
     if (!level || level === 'NONE') return null;
     const count = level === 'HIGH' ? 3 : level === 'MEDIUM' ? 2 : 1;
     const color = level === 'HIGH' ? 'text-red-600' : 'text-orange-500';
     return (
-        <div className="flex gap-0.5" title={`Spice Level: ${level}`}>
+        <div className="flex gap-0.5" title={t('spiceLevel', { level })}>
             {Array.from({ length: count }).map((_, i) => (
                 <FontAwesomeIcon key={i} icon={faFire} className={`w-3 h-3 ${color}`} />
             ))}
@@ -43,9 +45,10 @@ const SpiceIndicator = ({ level }: { level: string }) => {
 };
 
 const DietBadge = ({ isVeg, hasEgg }: { isVeg: boolean, hasEgg: boolean }) => {
-    if (hasEgg) return <span className="text-[10px] md:text-xs font-bold text-yellow-600 bg-yellow-100 px-2 py-0.5 rounded border border-yellow-200"><FontAwesomeIcon icon={faEgg} /> Egg</span>;
-    if (isVeg) return <span className="text-[10px] md:text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded border border-green-200"><FontAwesomeIcon icon={faLeaf} /> Veg</span>;
-    return <span className="text-[10px] md:text-xs font-bold text-red-600 bg-red-100 px-2 py-0.5 rounded border border-red-200"><FontAwesomeIcon icon={faLeaf} /> Non-Veg</span>;
+    const t = useTranslations('food.menu');
+    if (hasEgg) return <span className="text-[10px] md:text-xs font-bold text-yellow-600 bg-yellow-100 px-2 py-0.5 rounded border border-yellow-200"><FontAwesomeIcon icon={faEgg} /> {t('egg')}</span>;
+    if (isVeg) return <span className="text-[10px] md:text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded border border-green-200"><FontAwesomeIcon icon={faLeaf} /> {t('veg')}</span>;
+    return <span className="text-[10px] md:text-xs font-bold text-red-600 bg-red-100 px-2 py-0.5 rounded border border-red-200"><FontAwesomeIcon icon={faLeaf} /> {t('nonVeg')}</span>;
 };
 
 export const MenuCard = memo(({ item, cartItem, onUpdateCart, onSelectVariant }: { 
@@ -54,6 +57,7 @@ export const MenuCard = memo(({ item, cartItem, onUpdateCart, onSelectVariant }:
     onUpdateCart: (item: any, quantity: number, variant?: any, addons?: AddonGroup[]) => void,
     onSelectVariant: (item: any) => void,
 }) => {
+    const t = useTranslations('food.menu');
     const { user } = useAuthStore();
     const { openLoginSidebar } = useLoginSidebar();
     const [isLoading, setIsLoading] = useState(false);
@@ -148,7 +152,7 @@ export const MenuCard = memo(({ item, cartItem, onUpdateCart, onSelectVariant }:
                 {!isAvailable && (
                     <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-center p-1">
                         <span className="text-white text-[10px] md:text-xs font-bold uppercase tracking-wider border border-white/50 px-2 py-1 rounded">
-                            Sold Out
+                            {t('soldOut')}
                         </span>
                     </div>
                 )}
@@ -186,10 +190,10 @@ export const MenuCard = memo(({ item, cartItem, onUpdateCart, onSelectVariant }:
                                 onClick={() => onUpdateCart(item, 0, cartItem?.variant ? { name: cartItem.variant } : undefined, cartItem?.addons)}
                             >
                                 <Trash2 size={16} />
-                                Remove
+                                {t('remove')}
                             </button>
                         ) : (
-                            <button 
+                            <button
                                 onClick={handleAddClick}
                                 disabled={isLoading}
                                 className="flex items-center gap-1 bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 border border-gray-200 dark:border-gray-700 hover:bg-brand-50 dark:hover:bg-slate-700 px-3 py-1.5 md:px-4 rounded-lg shadow-sm text-xs md:text-sm font-bold uppercase transition-all disabled:opacity-50"
@@ -197,13 +201,13 @@ export const MenuCard = memo(({ item, cartItem, onUpdateCart, onSelectVariant }:
                                 {isLoading ? (
                                     <Loader2 className="w-3 h-3 md:w-4 md:h-4 animate-spin" />
                                 ) : (
-                                    <>Add <Plus className="w-3 h-3 md:w-4 md:h-4" /></>
+                                    <>{t('add')} <Plus className="w-3 h-3 md:w-4 md:h-4" /></>
                                 )}
                             </button>
                         )
                     ) : (
                         <span className="text-xs text-gray-400 font-medium cursor-not-allowed">
-                            Unavailable
+                            {t('unavailable')}
                         </span>
                     )}
                 </div>
@@ -213,6 +217,7 @@ export const MenuCard = memo(({ item, cartItem, onUpdateCart, onSelectVariant }:
 });
 
 function Menu({restaurant_id}: { restaurant_id: string }) {
+    const t = useTranslations('food.menu');
     const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
     const [isVariantModalOpen, setIsVariantModalOpen] = useState(false);
     const [selectedMenuItem, setSelectedMenuItem] = useState<any | null>(null);
@@ -420,7 +425,7 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
                         className="flex items-center gap-2 bg-slate-900 text-white dark:bg-brand-600 px-4 py-2.5 rounded-full shadow-lg text-sm font-bold"
                     >
                         <SlidersHorizontal className="w-4 h-4" />
-                        Filters
+                        {t('filtersButton')}
                         {isFilterActive && (
                             <span className="w-2 h-2 rounded-full bg-brand-400 dark:bg-white animate-pulse" />
                         )}
@@ -444,10 +449,10 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
                         <div className="mb-6 flex items-end justify-between">
                             <div>
                                 <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">
-                                    Recommended for you
+                                    {t('recommendedForYou')}
                                 </h2>
                                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                                    {menu ? `${menu.length} delicious options` : 'Loading menu...'}
+                                    {menu ? t('optionsCount', { count: menu.length }) : t('loadingMenu')}
                                 </p>
                             </div>
                         </div>
@@ -461,18 +466,18 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
                         ) : isError ? (
                             <div className="flex flex-col items-center justify-center py-20 text-gray-400 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-gray-200 dark:border-gray-800">
                                 <FontAwesomeIcon icon={faBan} className="w-12 h-12 mb-4 opacity-50" />
-                                <p>We couldn't load the menu.</p>
+                                <p>{t('loadError')}</p>
                             </div>
                         ) : menu && menu.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-gray-200 dark:border-gray-800">
                                 <ShoppingBag className="w-16 h-16 text-gray-200 dark:text-gray-700 mb-4" />
-                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">No items found</h3>
-                                <p className="text-gray-500 font-medium mb-6">Try adjusting your filters to find what you're looking for.</p>
-                                <button 
+                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{t('noItemsFound')}</h3>
+                                <p className="text-gray-500 font-medium mb-6">{t('adjustFilters')}</p>
+                                <button
                                      onClick={() => setFilters(initialFilters)}
                                      className="px-6 py-2 bg-brand-600 text-white rounded-lg font-bold text-sm hover:bg-brand-700 transition-colors"
                                 >
-                                    Clear Filters
+                                    {t('clearFilters')}
                                 </button>
                             </div>
                         ) : (
@@ -519,7 +524,7 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
                     
                     <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl p-6 h-[85vh] sm:h-auto sm:max-h-[85vh] flex flex-col shadow-2xl animate-in slide-in-from-bottom-full duration-300">
                         <div className="flex items-center justify-between mb-6 shrink-0">
-                            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Filter Menu</h2>
+                            <h2 className="text-xl font-bold text-gray-900 dark:text-white">{t('filterMenuHeading')}</h2>
                             <button 
                                 onClick={() => setIsMobileFilterOpen(false)}
                                 className="p-2 bg-gray-100 dark:bg-slate-800 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-200 transition-colors"

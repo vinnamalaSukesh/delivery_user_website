@@ -11,9 +11,11 @@ import { useEffect, useState, memo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Switch } from "@/components/ui/switch";
 import { calculateDistance } from "@/lib/distanceCalculate";
+import { useTranslations } from 'next-intl';
 
 export const RestaurantCard = memo(({ restaurant, lat, lng }: { restaurant: Restaurant, lat?: number, lng?: number }) => {
-  
+  const t = useTranslations('food.listing');
+
   return (
     <div className="group relative flex w-80 flex-col overflow-hidden rounded-2xl bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:bg-zinc-900 dark:border dark:border-zinc-800">
       
@@ -55,15 +57,15 @@ export const RestaurantCard = memo(({ restaurant, lat, lng }: { restaurant: Rest
               : 'bg-white/90 text-red-600 border-red-200 dark:bg-red-900/80 dark:text-red-100 dark:border-red-700'
           }`}>
             <Clock size={12} className="stroke-[3px]" />
-            {restaurant.is_open ? 'Open' : 'Closed'}
+            {restaurant.is_open ? t('open') : t('closed')}
           </span>
         </div>
 
         {restaurant.is_pure_veg && (
-          <div className="absolute top-3 left-3 z-10" title="Pure Veg">
+          <div className="absolute top-3 left-3 z-10" title={t('pureVeg')}>
             <span className="flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-xs font-bold text-green-700 border border-green-200 shadow-sm dark:bg-green-900 dark:text-green-300 dark:border-green-700">
               <Leaf size={12} className="fill-green-600 text-green-600" />
-              Pure Veg
+              {t('pureVeg')}
             </span>
           </div>
         )}
@@ -91,26 +93,26 @@ export const RestaurantCard = memo(({ restaurant, lat, lng }: { restaurant: Rest
         <div className="mt-auto flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-800">
           <div className="flex gap-3 text-zinc-400">
             {restaurant.allow_take_away && (
-              <div className="group/icon flex flex-col items-center gap-0.5" title="Takeaway Available">
+              <div className="group/icon flex flex-col items-center gap-0.5" title={t('takeawayAvailable')}>
                 <ShoppingBag size={18} className="text-zinc-600 dark:text-zinc-300" />
               </div>
             )}
             {restaurant.allow_table_booking && (
-              <div className="group/icon flex flex-col items-center gap-0.5" title="Dine-in Available">
+              <div className="group/icon flex flex-col items-center gap-0.5" title={t('dineInAvailable')}>
                 <Utensils size={18} className="text-zinc-600 dark:text-zinc-300" />
               </div>
             )}
             {lat && lng && (
-              <span>{calculateDistance(lat, lng, restaurant.location_coordinates.lat, restaurant.location_coordinates.long)} km away</span>
+              <span>{t('kmAway', { distance: calculateDistance(lat, lng, restaurant.location_coordinates.lat, restaurant.location_coordinates.long) })}</span>
             )}
           </div>
 
           {/* View Menu Button */}
-          <Link 
-            href={`/food/${restaurant.restaurant_id}`} 
+          <Link
+            href={`/food/${restaurant.restaurant_id}`}
             className="flex items-center gap-1 text-sm font-bold text-brand-600 transition-all hover:gap-2 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
           >
-            View Menu <ArrowRight size={16} />
+            {t('viewMenu')} <ArrowRight size={16} />
           </Link>
         </div>
       </div>
@@ -129,7 +131,8 @@ const SwitchComponent = ({ label, checked, onCheckedChange }: { label: string, c
 )
 
 function RestaurantsContent() {
-  const searchParams = useSearchParams() 
+  const t = useTranslations('food.listing');
+  const searchParams = useSearchParams()
   const [filters, setFilters] = useState<
     { type: string; is_pure_veg: boolean; is_open: boolean; latitude: number | null; longitude: number | null }
     >({ type: searchParams.get('type') || 'all', is_pure_veg: false, is_open: false, latitude: null, longitude: null })
@@ -173,19 +176,19 @@ function RestaurantsContent() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="bg-red-100 text-red-700 px-4 py-2 rounded-md">
-          Error fetching location: {error}
+          {t('errorFetchingLocation', { error })}
         </div>
       </div>
     )
   }
   return (
     <div className="min-h-screen pt-[12vh] px-8">
-      <h1 className="text-2xl font-bold mb-6">Restaurants</h1>
+      <h1 className="text-2xl font-bold mb-6">{t('title')}</h1>
       <div className="flex items-center gap-6 mb-8">
-        <SwitchComponent label="Veg Only" checked={filters.is_pure_veg} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, is_pure_veg: checked }))} />
-        <SwitchComponent label="Take away" checked={filters.type === 'takeaway'} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, type: checked ? 'takeaway' : 'all' }))} />
-        <SwitchComponent label="Dine In" checked={filters.type === 'reservation'} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, type: checked ? 'reservation' : 'all' }))} />
-        <SwitchComponent label="Open Now" checked={filters.is_open} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, is_open: checked }))} />
+        <SwitchComponent label={t('vegOnly')} checked={filters.is_pure_veg} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, is_pure_veg: checked }))} />
+        <SwitchComponent label={t('takeAway')} checked={filters.type === 'takeaway'} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, type: checked ? 'takeaway' : 'all' }))} />
+        <SwitchComponent label={t('dineIn')} checked={filters.type === 'reservation'} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, type: checked ? 'reservation' : 'all' }))} />
+        <SwitchComponent label={t('openNow')} checked={filters.is_open} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, is_open: checked }))} />
       </div>
       <div className="flex flex-wrap items-start justify-start gap-6">
         {restaurants?.map((restaurant: Restaurant) => (
@@ -197,12 +200,13 @@ function RestaurantsContent() {
 }
 
 function Page() {
+  const t = useTranslations('food.listing');
   return (
     <Suspense fallback={
       <div className="min-h-screen pt-[12vh] px-8">
-        <h1 className="text-2xl font-bold mb-6">Restaurants</h1>
+        <h1 className="text-2xl font-bold mb-6">{t('title')}</h1>
         <div className="flex items-center justify-center py-20">
-          <div className="text-gray-500">Loading...</div>
+          <div className="text-gray-500">{t('loading')}</div>
         </div>
       </div>
     }>

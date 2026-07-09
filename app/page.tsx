@@ -5,8 +5,10 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMotorcycle, faBagShopping, faUtensils, faArrowRight, faSearch, faHamburger, faPizzaSlice, faIceCream, faCoffee } from "@fortawesome/free-solid-svg-icons";
 import Header from "@/components/header";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 export default function Home() {
+  const t = useTranslations("home");
   const router = useRouter();
   const [activeCategory, setActiveCategory] = useState("All");
   const [offset, setOffset] = useState(0);
@@ -34,6 +36,14 @@ export default function Home() {
     { name: "Dessert", icon: faIceCream },
     { name: "Coffee", icon: faCoffee },
   ];
+
+  const categoryLabels: Record<string, string> = {
+    All: t("categories.all"),
+    Burger: t("categories.burger"),
+    Pizza: t("categories.pizza"),
+    Dessert: t("categories.dessert"),
+    Coffee: t("categories.coffee"),
+  };
 
   return (
     <div className="min-h-screen w-full bg-brand-50/50 font-sans text-zinc-800 dark:bg-black dark:text-gray-100 selection:bg-brand-500 selection:text-white overflow-x-hidden">
@@ -89,23 +99,23 @@ export default function Home() {
           
           <div className="animate-fade-in-up">
             <span className="px-4 py-2 rounded-full bg-brand-100 text-brand-700 font-bold text-xs uppercase tracking-wider border border-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:border-brand-800">
-               Hungry? We got you.
+               {t("hero.badge")}
             </span>
           </div>
 
           <h1 className="mt-6 mb-6 text-5xl font-black tracking-tight text-zinc-900 dark:text-white md:text-7xl lg:text-8xl">
-            Taste the <br className="hidden md:block"/>
+            {t("hero.titleLine1")} <br className="hidden md:block"/>
             <span className="relative inline-block text-brand-600 dark:text-brand-500">
-              <span className="relative z-10">Extraordinary</span>
+              <span className="relative z-10">{t("hero.titleHighlight")}</span>
               {/* Underline Path */}
               <svg className="absolute w-full h-4 -bottom-1 left-0 text-brand-300 dark:text-brand-800 -z-10" viewBox="0 0 100 10" preserveAspectRatio="none">
                  <path d="M0 5 Q 50 10 100 5" stroke="currentColor" strokeWidth="8" fill="none" />
               </svg>
             </span>
           </h1>
-          
+
           <p className="mb-10 max-w-xl text-lg text-brand-900/60 dark:text-zinc-400 font-medium">
-            Order from the best local restaurants with easy, on-demand delivery.
+            {t("hero.subtitle")}
           </p>
 
           <div className="w-full max-w-2xl transform transition-all hover:scale-[1.01]">
@@ -113,18 +123,18 @@ export default function Home() {
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-400 dark:bg-zinc-800">
                 <FontAwesomeIcon icon={faSearch} className="text-xl" />
               </div>
-              <input 
-                type="text" 
-                placeholder="What are you craving?" 
+              <input
+                type="text"
+                placeholder={t("hero.searchPlaceholder")}
                 className="h-full w-full bg-transparent px-4 text-lg font-medium text-zinc-800 outline-none placeholder:text-zinc-400 dark:text-white cursor-pointer"
                 onClick={() => router.push('/global/search')}
                 readOnly
               />
-              <button 
+              <button
                 onClick={() => router.push('/global/search')}
                 className="hidden rounded-2xl bg-brand-600 px-8 py-4 font-bold text-white transition-all hover:bg-brand-700 active:scale-95 dark:bg-brand-500 dark:hover:bg-brand-400 sm:block shadow-lg shadow-brand-500/30"
               >
-                Search
+                {t("hero.searchButton")}
               </button>
             </div>
 
@@ -142,7 +152,7 @@ export default function Home() {
                   {cat.icon && (
                     <FontAwesomeIcon icon={cat.icon} className={activeCategory === cat.name ? "text-white" : "text-brand-400 group-hover:text-brand-500"} />
                   )}
-                  {cat.name}
+                  {categoryLabels[cat.name]}
                 </button>
               ))}
             </div>
@@ -167,8 +177,8 @@ export default function Home() {
                 <FontAwesomeIcon icon={faMotorcycle} className="text-2xl" />
               </div>
               <div>
-                <h3 className="text-3xl font-black text-white uppercase italic tracking-tighter">Delivery</h3>
-                <p className="mt-1 text-sm font-medium text-brand-100">Hot to your doorstep</p>
+                <h3 className="text-3xl font-black text-white uppercase italic tracking-tighter">{t("cards.delivery.title")}</h3>
+                <p className="mt-1 text-sm font-medium text-brand-100">{t("cards.delivery.subtitle")}</p>
                 <div className="mt-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-600 transition-transform group-hover:translate-x-2">
                    <FontAwesomeIcon icon={faArrowRight} />
                 </div>
@@ -189,8 +199,8 @@ export default function Home() {
                 <FontAwesomeIcon icon={faBagShopping} className="text-2xl" />
               </div>
               <div>
-                <h3 className="text-3xl font-black text-white uppercase italic tracking-tighter">Take Away</h3>
-                <p className="mt-1 text-sm font-medium text-blue-100">Skip the queue</p>
+                <h3 className="text-3xl font-black text-white uppercase italic tracking-tighter">{t("cards.takeaway.title")}</h3>
+                <p className="mt-1 text-sm font-medium text-blue-100">{t("cards.takeaway.subtitle")}</p>
                 <div className="mt-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-blue-600 transition-transform group-hover:translate-x-2">
                    <FontAwesomeIcon icon={faArrowRight} />
                 </div>
@@ -211,8 +221,8 @@ export default function Home() {
                 <FontAwesomeIcon icon={faUtensils} className="text-2xl" />
               </div>
               <div>
-                <h3 className="text-3xl font-black text-white uppercase italic tracking-tighter">Dine In</h3>
-                <p className="mt-1 text-sm font-medium text-emerald-100">Book your table</p>
+                <h3 className="text-3xl font-black text-white uppercase italic tracking-tighter">{t("cards.dineIn.title")}</h3>
+                <p className="mt-1 text-sm font-medium text-emerald-100">{t("cards.dineIn.subtitle")}</p>
                 <div className="mt-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-emerald-600 transition-transform group-hover:translate-x-2">
                    <FontAwesomeIcon icon={faArrowRight} />
                 </div>

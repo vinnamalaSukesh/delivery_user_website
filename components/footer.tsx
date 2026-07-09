@@ -4,26 +4,28 @@ import Image from 'next/image';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFacebook, faInstagram, faTwitter } from '@fortawesome/free-brands-svg-icons';
 import { useConfigStore } from '@/store/config';
+import { useTranslations } from 'next-intl';
 
 export default function Footer() {
   const { config } = useConfigStore()
+  const t = useTranslations('footer');
   return (
     <footer className="bg-gray-900 text-gray-300 w-full">
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <Image 
-                src="/logo.png" 
-                alt="Sattvic Foods" 
-                width={32} 
+              <Image
+                src="/logo.png"
+                alt={t('brand')}
+                width={32}
                 height={32}
                 className="rounded-lg"
               />
-              <span className="text-xl font-bold text-white">Sattvic Foods</span>
+              <span className="text-xl font-bold text-white">{t('brand')}</span>
             </div>
             <p className="text-sm">
-              Your multi-vendor destination for delicious, healthy, and sattvic meals from the best restaurants.
+              {t('description')}
             </p>
             <div className="flex gap-4 text-2xl">
               {config?.facebook_link && (
@@ -50,26 +52,26 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-white font-semibold mb-4">Quick Links</h3>
+            <h3 className="text-white font-semibold mb-4">{t('quickLinks.title')}</h3>
             <ul className="space-y-2">
               <li>
                 <Link href="/food" className="hover:text-green-500 transition">
-                  Browse Restaurants
+                  {t('quickLinks.browseRestaurants')}
                 </Link>
               </li>
               <li>
                 <Link href="/cuisines" className="hover:text-green-500 transition">
-                  Cuisines
+                  {t('quickLinks.cuisines')}
                 </Link>
               </li>
               <li>
                 <Link href="/deals" className="hover:text-green-500 transition">
-                  Deals & Offers
+                  {t('quickLinks.dealsAndOffers')}
                 </Link>
               </li>
               <li>
                 <Link href="/about" className="hover:text-green-500 transition">
-                  About Us
+                  {t('quickLinks.aboutUs')}
                 </Link>
               </li>
             </ul>
@@ -77,26 +79,26 @@ export default function Footer() {
 
           {/* For Restaurants */}
           <div>
-            <h3 className="text-white font-semibold mb-4">For Restaurants</h3>
+            <h3 className="text-white font-semibold mb-4">{t('forRestaurants.title')}</h3>
             <ul className="space-y-2">
               <li>
                 <Link href="/partner" className="hover:text-green-500 transition">
-                  Partner with Us
+                  {t('forRestaurants.partnerWithUs')}
                 </Link>
               </li>
               <li>
                 <Link href="/vendor-login" className="hover:text-green-500 transition">
-                  Vendor Login
+                  {t('forRestaurants.vendorLogin')}
                 </Link>
               </li>
               <li>
                 <Link href="/vendor-app" className="hover:text-green-500 transition">
-                  Download Vendor App
+                  {t('forRestaurants.downloadVendorApp')}
                 </Link>
               </li>
               <li>
                 <Link href="/guidelines" className="hover:text-green-500 transition">
-                  Guidelines
+                  {t('forRestaurants.guidelines')}
                 </Link>
               </li>
             </ul>
@@ -104,26 +106,26 @@ export default function Footer() {
 
           {/* Support */}
           <div>
-            <h3 className="text-white font-semibold mb-4">Support</h3>
+            <h3 className="text-white font-semibold mb-4">{t('support.title')}</h3>
             <ul className="space-y-2">
               <li>
                 <Link href="/help" className="hover:text-green-500 transition">
-                  Help Center
+                  {t('support.helpCenter')}
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-green-500 transition">
-                  Contact Us
+                  {t('support.contactUs')}
                 </Link>
               </li>
               <li>
                 <Link href="/privacy" className="hover:text-green-500 transition">
-                  Privacy Policy
+                  {t('support.privacyPolicy')}
                 </Link>
               </li>
               <li>
                 <Link href="/terms" className="hover:text-green-500 transition">
-                  Terms & Conditions
+                  {t('support.termsAndConditions')}
                 </Link>
               </li>
             </ul>
@@ -132,7 +134,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-gray-800 mt-8 pt-8 text-center text-sm">
-          <p>&copy; {new Date().getFullYear()} Sattvic Foods. All rights reserved. Developed by Sukesh Reddy</p>
+          <p>{t('copyright', { year: new Date().getFullYear() })}</p>
         </div>
       </div>
     </footer>

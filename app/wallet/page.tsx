@@ -5,9 +5,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2, Wallet, Plus, ArrowRightLeft, Clock, AlertCircle, UserRound, ShoppingBag, ShoppingCart, Gift, Tag } from "lucide-react";
 import Link from "next/link";
 import { useAuthStore } from "@/store/auth";
+import { useTranslations } from "next-intl";
 
 export default function WalletPage() {
 	const { user } = useAuthStore();
+	const t = useTranslations("wallet");
 
 	const {
 		data: wallet,
@@ -29,7 +31,7 @@ export default function WalletPage() {
 			<div className="min-h-screen bg-gray-50 dark:bg-slate-950 pt-24 px-4 flex items-center justify-center">
 				<div className="flex items-center gap-3 text-gray-700 dark:text-gray-200">
 					<Loader2 className="w-5 h-5 animate-spin" />
-					<span>Loading wallet details...</span>
+					<span>{t("loadingWallet")}</span>
 				</div>
 			</div>
 		);
@@ -42,9 +44,9 @@ export default function WalletPage() {
 					<div className="flex items-start gap-3 text-red-600 dark:text-red-400">
 						<AlertCircle className="w-5 h-5 mt-0.5" />
 						<div>
-							<p className="font-semibold">Unable to load wallet</p>
+							<p className="font-semibold">{t("unableToLoad")}</p>
 							<p className="text-sm mt-1 text-red-500 dark:text-red-300">
-								Please try again later.
+								{t("tryAgainLater")}
 							</p>
 						</div>
 					</div>
@@ -53,7 +55,7 @@ export default function WalletPage() {
 							onClick={() => refetch()}
 							className="rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-sm font-semibold text-white dark:text-slate-900"
 						>
-							Retry
+							{t("retry")}
 						</button>
 					</div>
 				</div>
@@ -67,10 +69,10 @@ export default function WalletPage() {
 				<div className="mb-6">
 					<h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
 						<Wallet className="w-6 h-6 text-brand-600" />
-						My Wallet
+						{t("title")}
 					</h1>
 					<p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
-						Manage your wallet balance and view transaction history.
+						{t("subtitle")}
 					</p>
 				</div>
 
@@ -79,17 +81,17 @@ export default function WalletPage() {
 					<div className="w-full md:w-64 shrink-0">
 						<div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
 							<div className="p-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-slate-800/30">
-								<p className="font-semibold text-gray-900 dark:text-white truncate">{user?.name || "User"}</p>
+								<p className="font-semibold text-gray-900 dark:text-white truncate">{user?.name || t("defaultUserName")}</p>
 								<p className="text-xs text-gray-500 dark:text-gray-400 truncate">+91 {user?.phone}</p>
 							</div>
 							<nav className="flex flex-col p-2 gap-1">
 								{[
-									{ href: "/profile", label: "Profile", icon: UserRound },
-									{ href: "/food/orders", label: "Orders", icon: ShoppingBag },
-									{ href: "/food/checkout", label: "Cart", icon: ShoppingCart },
-									{ href: "/wallet", label: "Wallet", icon: Wallet, active: true },
-									{ href: "/coupons", label: "Coupons & Gift Cards", icon: Gift },
-									{ href: "/offers", label: "Offers", icon: Tag },
+									{ href: "/profile", label: t("nav.profile"), icon: UserRound },
+									{ href: "/food/orders", label: t("nav.orders"), icon: ShoppingBag },
+									{ href: "/food/checkout", label: t("nav.cart"), icon: ShoppingCart },
+									{ href: "/wallet", label: t("nav.wallet"), icon: Wallet, active: true },
+									{ href: "/coupons", label: t("nav.couponsGiftCards"), icon: Gift },
+									{ href: "/offers", label: t("nav.offers"), icon: Tag },
 								].map(link => (
 									<Link key={link.href} href={link.href} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${link.active ? 'bg-brand-50 text-brand-600 dark:bg-brand-900/20 dark:text-brand-400 font-medium' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
 										<link.icon className="w-4 h-4" />
@@ -110,17 +112,17 @@ export default function WalletPage() {
 							</div>
 							
 							<div className="relative z-10">
-								<p className="text-brand-100 font-medium mb-1">Available Balance</p>
+								<p className="text-brand-100 font-medium mb-1">{t("availableBalance")}</p>
 								<h2 className="text-4xl sm:text-5xl font-bold tracking-tight">
 									₹{(wallet?.balance || 0).toFixed(2)}
 								</h2>
-								
+
 								<div className="mt-8 flex flex-wrap gap-3">
 									<button className="flex items-center gap-2 bg-white text-brand-700 px-5 py-2.5 rounded-xl font-semibold text-sm hover:bg-brand-50 transition-colors">
-										<Plus className="w-4 h-4" /> Add Money
+										<Plus className="w-4 h-4" /> {t("addMoney")}
 									</button>
 									<button className="flex items-center gap-2 bg-brand-700/50 hover:bg-brand-700/70 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition-colors border border-brand-500/50">
-										<ArrowRightLeft className="w-4 h-4" /> Transfer
+										<ArrowRightLeft className="w-4 h-4" /> {t("transfer")}
 									</button>
 								</div>
 							</div>
@@ -128,11 +130,11 @@ export default function WalletPage() {
 
 						{/* Transactions Placeholder */}
 						<div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-5 sm:p-6">
-							<h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Recent Transactions</h3>
+							<h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">{t("recentTransactions")}</h3>
 							<div className="flex flex-col items-center justify-center py-12 text-center border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-xl">
 								<Clock className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-3" />
-								<p className="text-gray-500 dark:text-gray-400 font-medium">No recent transactions</p>
-								<p className="text-sm text-gray-400 dark:text-gray-500 mt-1">Your wallet activity will appear here.</p>
+								<p className="text-gray-500 dark:text-gray-400 font-medium">{t("noRecentTransactions")}</p>
+								<p className="text-sm text-gray-400 dark:text-gray-500 mt-1">{t("walletActivityHint")}</p>
 							</div>
 						</div>
 					</div>

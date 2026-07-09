@@ -9,9 +9,15 @@ import { RestaurantDetail } from "@/types/restaurant";
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
+
+const MenuLoadingIndicator = () => {
+  const t = useTranslations('food.detail');
+  return <div className="h-64 flex items-center justify-center text-brand-600">{t('loadingMenu')}</div>;
+};
 
 const MenuSection = dynamic(() => import("./menu"), {
-  loading: () => <div className="h-64 flex items-center justify-center text-brand-600">Loading Menu...</div>
+  loading: () => <MenuLoadingIndicator />
 })
 
 const formatTime = (timeString: string) => {
@@ -24,6 +30,7 @@ const formatTime = (timeString: string) => {
 };
 
 export default function RestaurantDetailPage() {
+  const t = useTranslations('food.detail');
   const params = useParams();
   const id = params.id;
   const [activeTab, setActiveTab] = useState<'menu' | 'photos' | 'reviews' | 'info' | 'table booking'>('menu');
@@ -55,8 +62,8 @@ export default function RestaurantDetailPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-slate-950 text-gray-500">
         <AlertCircle className="w-16 h-16 mb-4 text-brand-500/50" />
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Restaurant not found</h2>
-        <p className="mt-2 text-sm">The restaurant you are looking for does not exist or has been removed.</p>
+        <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{t('notFound.title')}</h2>
+        <p className="mt-2 text-sm">{t('notFound.description')}</p>
       </div>
     );
   }
@@ -101,8 +108,8 @@ export default function RestaurantDetailPage() {
                 </span>
                 <span className="text-gray-400">•</span>
                 <div className="flex items-center gap-1 font-semibold text-white">
-                   <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" /> 
-                   {restaurant.rating || "New"}
+                   <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                   {restaurant.rating || t('new')}
                 </div>
               </div>
             </div>
@@ -114,10 +121,10 @@ export default function RestaurantDetailPage() {
                  rel="noreferrer"
                  className="flex items-center gap-2 px-4 py-2 bg-white text-slate-900 hover:bg-brand-50 rounded-full text-sm font-semibold transition-colors"
                >
-                 <Navigation className="w-4 h-4" /> <span className="hidden sm:inline">Directions</span>
+                 <Navigation className="w-4 h-4" /> <span className="hidden sm:inline">{t('directions')}</span>
                </a>
                <button className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white rounded-full text-sm font-semibold border border-white/20 transition-colors">
-                 <Share2 className="w-4 h-4" /> <span className="hidden sm:inline">Share</span>
+                 <Share2 className="w-4 h-4" /> <span className="hidden sm:inline">{t('share')}</span>
                </button>
             </div>
           </div>
@@ -132,28 +139,28 @@ export default function RestaurantDetailPage() {
             {/* FIX 3: Added max-w-full to the scroll container */}
             <div className="flex items-center gap-6 overflow-x-auto pb-2 mb-6 border-b border-gray-100 dark:border-gray-800 scrollbar-hide w-full max-w-[100vw] md:max-w-full">
               <div className="flex flex-col shrink-0">
-                <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">Status</span>
+                <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">{t('status')}</span>
                 <span className={`font-semibold ${isOpen ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                  {isOpen ? 'Open Now' : 'Closed'}
+                  {isOpen ? t('openNow') : t('closed')}
                 </span>
               </div>
               <div className="h-8 w-px bg-gray-200 dark:bg-gray-800 shrink-0" />
               <div className="flex flex-col shrink-0">
-                 <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">Prep Time</span>
-                 <span className="font-medium text-gray-900 dark:text-gray-100">{restaurant.average_prep_time} mins</span>
+                 <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">{t('prepTime')}</span>
+                 <span className="font-medium text-gray-900 dark:text-gray-100">{t('prepTimeValue', { minutes: restaurant.average_prep_time })}</span>
               </div>
               <div className="h-8 w-px bg-gray-200 dark:bg-gray-800 shrink-0" />
               <div className="flex flex-col shrink-0">
-                 <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">Cost for two</span>
+                 <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">{t('costForTwo')}</span>
                  <span className="font-medium text-gray-900 dark:text-gray-100">₹{restaurant.pricing_for_two}</span>
               </div>
               {restaurant.is_pure_veg && (
                 <>
                   <div className="h-8 w-px bg-gray-200 dark:bg-gray-800 shrink-0" />
                   <div className="flex flex-col shrink-0">
-                    <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">Diet</span>
+                    <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">{t('diet')}</span>
                     <span className="font-medium text-green-600 dark:text-green-400 flex items-center gap-1">
-                       Pure Veg
+                       {t('pureVeg')}
                     </span>
                   </div>
                 </>
@@ -162,15 +169,15 @@ export default function RestaurantDetailPage() {
 
             <div className="flex items-center gap-4 mb-6 w-full">
               <div className="flex flex-col">
-                <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">Food take away</span>
+                <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">{t('takeAway')}</span>
                 <span className={`font-semibold ${restaurant.allow_take_away ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                  {restaurant.allow_take_away ? 'Available' : 'Not Available'}
+                  {restaurant.allow_take_away ? t('available') : t('notAvailable')}
                 </span>
               </div>
               <div className="flex flex-col">
-                <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">Table Booking</span>
+                <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">{t('tableBooking')}</span>
                 <span className={`font-semibold ${restaurant.allow_table_booking ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                  {restaurant.allow_table_booking ? 'Available' : 'Not Available'}
+                  {restaurant.allow_table_booking ? t('available') : t('notAvailable')}
                 </span>
               </div>
             </div>
@@ -178,11 +185,11 @@ export default function RestaurantDetailPage() {
             <div className="sticky top-0 z-20 bg-white/80 dark:bg-slate-950/80 backdrop-blur-lg pt-2 pb-4 border-b border-gray-100 dark:border-gray-800 mb-6 w-full">
               <nav className="flex space-x-6 overflow-x-auto scrollbar-hide">
                 {[
-                  { id: 'menu', label: 'Order Online', icon: Utensils },
-                  { id: 'table booking', label: 'Book a Table', icon: Calendar },
-                  { id: 'info', label: 'Overview', icon: Info },
-                  { id: 'photos', label: 'Photos', icon: ImageIcon },
-                  { id: 'reviews', label: 'Reviews', icon: Star },
+                  { id: 'menu', label: t('tabs.orderOnline'), icon: Utensils },
+                  { id: 'table booking', label: t('tabs.bookATable'), icon: Calendar },
+                  { id: 'info', label: t('tabs.overview'), icon: Info },
+                  { id: 'photos', label: t('tabs.photos'), icon: ImageIcon },
+                  { id: 'reviews', label: t('tabs.reviews'), icon: Star },
                 ].map((tab) => (
                   <button
                     key={tab.id}
@@ -205,10 +212,10 @@ export default function RestaurantDetailPage() {
           <div className="block lg:col-span-4">
             <div className="space-y-2">
               <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-800 p-3 px-5">
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Location</h3>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">{t('location')}</h3>
                 <p className="text-gray-600 dark:text-gray-300 text-sm mb-2 leading-relaxed">
                   {restaurant.full_address}
-                  {restaurant.landmark && <span className="block mt-1 text-gray-500">Near {restaurant.landmark}</span>}
+                  {restaurant.landmark && <span className="block mt-1 text-gray-500">{t('near', { landmark: restaurant.landmark })}</span>}
                 </p>
                 <div className="text-sm text-gray-500 mb-6">
                     {restaurant.city}, {restaurant.state} - {restaurant.pincode}
@@ -219,7 +226,7 @@ export default function RestaurantDetailPage() {
                     href={`tel:${restaurant.contact_no}`}
                     className="w-full py-2.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-slate-700 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
                   >
-                    <Phone className="w-4 h-4" /> Call Restaurant
+                    <Phone className="w-4 h-4" /> {t('callRestaurant')}
                   </a>
                 </div>
               </div>
@@ -243,27 +250,27 @@ export default function RestaurantDetailPage() {
             {activeTab === 'info' && (
                 <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3">About {restaurant.name}</h3>
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3">{t('about', { name: restaurant.name })}</h3>
                     <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                      {restaurant.description || "Welcome to our restaurant. We serve delicious food made with love and fresh ingredients."}
+                      {restaurant.description || t('defaultDescription')}
                     </p>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
                      <div className="bg-gray-50 dark:bg-slate-900 p-5 rounded-xl">
                         <h4 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-white mb-4">
-                          <Clock className="w-5 h-5 text-brand-600" /> Operating Hours
+                          <Clock className="w-5 h-5 text-brand-600" /> {t('operatingHours')}
                         </h4>
                         <div className="space-y-2 text-sm">
                           <div className="flex justify-between">
-                              <span className="text-gray-500">Opening</span>
+                              <span className="text-gray-500">{t('opening')}</span>
                               <span className="text-gray-900 dark:text-gray-200">{formatTime(restaurant.opening_time)}</span>
                           </div>
                           <div className="flex justify-between">
-                              <span className="text-gray-500">Closing</span>
+                              <span className="text-gray-500">{t('closing')}</span>
                               <span className="text-gray-900 dark:text-gray-200">{formatTime(restaurant.closing_time)}</span>
                           </div>
                           <div className="mt-4 pt-2 border-t border-gray-200 dark:border-gray-700">
-                              <p className="text-gray-500 mb-1">Open Days:</p>
+                              <p className="text-gray-500 mb-1">{t('openDays')}</p>
                               <div className="flex flex-wrap gap-1">
                                 {restaurant.operating_days?.map(day => (
                                   <span key={day} className="px-2 py-1 bg-white dark:bg-slate-800 text-xs rounded border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 capitalize">
@@ -277,20 +284,20 @@ export default function RestaurantDetailPage() {
 
                     <div className="bg-gray-50 dark:bg-slate-900 p-5 rounded-xl">
                         <h4 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-white mb-4">
-                          <ChefHat className="w-5 h-5 text-brand-600" /> Features
+                          <ChefHat className="w-5 h-5 text-brand-600" /> {t('features')}
                         </h4>
                         <ul className="space-y-3 text-sm text-gray-600 dark:text-gray-300">
                           <li className="flex items-center gap-2">
                               {restaurant.is_pure_veg ? <div className="w-2 h-2 rounded-full bg-green-500" /> : <div className="w-2 h-2 rounded-full bg-red-500" />}
-                              {restaurant.is_pure_veg ? "Pure Vegetarian" : "Veg & Non-Veg Options"}
+                              {restaurant.is_pure_veg ? t('pureVegetarian') : t('vegNonVegOptions')}
                           </li>
                           <li className="flex items-center gap-2">
                               <div className={`w-2 h-2 rounded-full ${restaurant.allow_table_booking ? 'bg-brand-500' : 'bg-gray-300'}`} />
-                              {restaurant.allow_table_booking ? "Table Booking Available" : "No Table Booking"}
+                              {restaurant.allow_table_booking ? t('tableBookingAvailable') : t('noTableBooking')}
                           </li>
                           <li className="flex items-center gap-2">
                               <div className={`w-2 h-2 rounded-full ${restaurant.allow_take_away ? 'bg-brand-500' : 'bg-gray-300'}`} />
-                              {restaurant.allow_take_away ? "Takeaway Available" : "Dine-in Only"}
+                              {restaurant.allow_take_away ? t('takeawayAvailable') : t('dineInOnly')}
                           </li>
                         </ul>
                     </div>
@@ -300,15 +307,15 @@ export default function RestaurantDetailPage() {
 
             {activeTab === 'photos' && (
               <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                  <PhotoGrid title="Food & Ambiance" images={[...(restaurant.food_images || []), ...(restaurant.interior_images || [])]} />
-                  <PhotoGrid title="Menu Cards" images={restaurant.menu_images} />
+                  <PhotoGrid title={t('photoGrid.foodAndAmbiance')} images={[...(restaurant.food_images || []), ...(restaurant.interior_images || [])]} />
+                  <PhotoGrid title={t('photoGrid.menuCards')} images={restaurant.menu_images} />
               </div>
             )}
 
             {activeTab === 'reviews' && (
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 flex flex-col items-center justify-center py-12 text-gray-500">
                 <Star className="w-12 h-12 text-gray-200 dark:text-gray-700 mb-2" />
-                <p>Reviews coming soon</p>
+                <p>{t('reviewsComingSoon')}</p>
               </div>
             )}
         </div>
@@ -318,6 +325,7 @@ export default function RestaurantDetailPage() {
 }
 
 const TableBookingSection = ({ restaurantId, tables }: { restaurantId: string, tables?: any[] }) => {
+  const t = useTranslations('food.detail');
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [guests, setGuests] = useState(2);
@@ -329,7 +337,7 @@ const TableBookingSection = ({ restaurantId, tables }: { restaurantId: string, t
       return res.data;
     },
     onSuccess: () => {
-      toast.success("Table reservation request sent successfully!");
+      toast.success(t('booking.successToast'));
       setDate("");
       setTime("");
       setGuests(2);
@@ -337,14 +345,14 @@ const TableBookingSection = ({ restaurantId, tables }: { restaurantId: string, t
     },
     onError: (error: any) => {
       console.error("Booking error:", error);
-      alert(error?.response?.data?.message || "Failed to book table. Please try again.");
+      alert(error?.response?.data?.message || t('booking.failToast'));
     }
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!date || !time) {
-      alert("Please select both date and time.");
+      alert(t('booking.selectDateTimeAlert'));
       return;
     }
 
@@ -366,15 +374,15 @@ const TableBookingSection = ({ restaurantId, tables }: { restaurantId: string, t
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
       {tables && tables.length > 0 && (
         <div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Seating Options</h3>
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">{t('booking.seatingOptions')}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {tables.map((table, index) => (
               <div key={index} className="group bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden hover:shadow-md transition-all">
                 <div className="aspect-video w-full bg-gray-100 dark:bg-gray-800 relative overflow-hidden">
                   {table.image ? (
-                    <img 
-                      src={table.image} 
-                      alt={`Table ${table.table_no}`}
+                    <img
+                      src={table.image}
+                      alt={t('booking.tableLabel', { number: table.table_no })}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
@@ -387,7 +395,7 @@ const TableBookingSection = ({ restaurantId, tables }: { restaurantId: string, t
                   </div>
                 </div>
                 <div className="p-4">
-                  <h4 className="font-bold text-gray-900 dark:text-white">Table {table.table_no}</h4>
+                  <h4 className="font-bold text-gray-900 dark:text-white">{t('booking.tableLabel', { number: table.table_no })}</h4>
                   {table.description && <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">{table.description}</p>}
                 </div>
               </div>
@@ -399,24 +407,24 @@ const TableBookingSection = ({ restaurantId, tables }: { restaurantId: string, t
       <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6">
       <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
         <Calendar className="w-5 h-5 text-brand-600" />
-        Book a Table
+        {t('booking.heading')}
       </h3>
-      
+
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Date</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{t('booking.date')}</label>
             <input type="date" required min={new Date().toISOString().split('T')[0]} value={date} onChange={(e) => setDate(e.target.value)} className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all" />
           </div>
-          
+
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Time</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{t('booking.time')}</label>
             <input type="time" required value={time} onChange={(e) => setTime(e.target.value)} className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all" />
           </div>
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Number of Guests</label>
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{t('booking.numberOfGuests')}</label>
           <div className="flex items-center gap-4">
             <input type="range" min="1" max="20" value={guests} onChange={(e) => setGuests(parseInt(e.target.value))} className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer accent-brand-600" />
             <span className="w-12 text-center font-semibold text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700 rounded-lg py-1">{guests}</span>
@@ -424,8 +432,8 @@ const TableBookingSection = ({ restaurantId, tables }: { restaurantId: string, t
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Special Requests (Optional)</label>
-          <textarea rows={3} value={requests} onChange={(e) => setRequests(e.target.value)} placeholder="Any special preferences, dietary restrictions, or occasion?" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all resize-none" />
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{t('booking.specialRequests')}</label>
+          <textarea rows={3} value={requests} onChange={(e) => setRequests(e.target.value)} placeholder={t('booking.specialRequestsPlaceholder')} className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all resize-none" />
         </div>
 
         <div className="pt-2">
@@ -433,11 +441,11 @@ const TableBookingSection = ({ restaurantId, tables }: { restaurantId: string, t
             {isPending ? (
               <>
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                Processing...
+                {t('booking.processing')}
               </>
-            ) : "Confirm Booking"}
+            ) : t('booking.confirmBooking')}
           </button>
-          <p className="text-center text-xs text-gray-500 mt-3">No booking charges applied.</p>
+          <p className="text-center text-xs text-gray-500 mt-3">{t('booking.noBookingCharges')}</p>
         </div>
       </form>
     </div>

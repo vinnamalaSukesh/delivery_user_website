@@ -9,6 +9,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { toast } from 'sonner';
 import { useTheme } from 'next-themes';
+import { useTranslations } from 'next-intl';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBagShopping, faCartArrowDown, faDashboard, faGift, faMoon, faSun, faTag, faUser, faWallet } from '@fortawesome/free-solid-svg-icons';
 import api from './request';
@@ -16,6 +17,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Cart } from '@/types/cart';
 import { useCartStore } from '@/store/cart';
 import { useLoginSidebar } from './LoginSidebarContext';
+import { useOnClickOutside } from '@/hooks/useOnClickOutside';
+import LanguageSwitcher from './language-switcher';
 
 const CartButton = () => {
   const { user } = useAuthStore();
@@ -94,7 +97,8 @@ export default function Header() {
   const { user, clearUser } = useAuthStore();
   const router = useRouter();
   const { theme, setTheme } = useTheme();
-  
+  const t = useTranslations('header');
+
   const handleLogout = async () => {
     try {
       const response = await fetch(
@@ -103,12 +107,12 @@ export default function Header() {
       );
       if (response.ok) {
         clearUser();
-        toast.success("Logged out successfully");
+        toast.success(t('logoutSuccess'));
         router.push('/');
       }
     } catch (error) {
       console.error("Error logging out:", error);
-      toast.error("Failed to logout");
+      toast.error(t('logoutFailed'));
     }
   };
 
@@ -125,10 +129,10 @@ export default function Header() {
             <CartButton />
             <div className="hidden sm:block h-6 w-[1px] bg-slate-200 dark:bg-slate-800 mx-2" />
 
-            <button 
-              onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} 
+            <button
+              onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
               className="p-2 rounded-full transition-all duration-300 focus:outline-none hover:bg-gray-300 text-gray-700 dark:hover:bg-gray-700 dark:text-yellow-400"
-              aria-label="Toggle Theme"
+              aria-label={t('toggleTheme')}
             >
               {theme === 'light' ? (
                 <FontAwesomeIcon icon={faMoon} className="text-xl" />
@@ -136,6 +140,8 @@ export default function Header() {
                 <FontAwesomeIcon icon={faSun} className="text-xl" />
               )}
             </button>
+
+            <LanguageSwitcher />
 
             <UserMenu user={user} logout={handleLogout} />
           </div>
@@ -145,27 +151,13 @@ export default function Header() {
   );
 }
 
-function useOnClickOutside(ref: React.RefObject<HTMLDivElement | null>, handler: (event: Event) => void) {
-  useEffect(() => {
-    const listener = (event: Event) => {
-      if (!ref.current || ref.current.contains(event.target as Node)) return;
-      handler(event);
-    };
-    document.addEventListener("mousedown", listener);
-    document.addEventListener("touchstart", listener);
-    return () => {
-      document.removeEventListener("mousedown", listener);
-      document.removeEventListener("touchstart", listener);
-    };
-  }, [ref, handler]);
-}
-
 const UserMenu = ({ user, logout }: { user: UserType | null; logout: () => void }) => {
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { openLoginSidebar } = useLoginSidebar();
-  
+  const t = useTranslations('header');
+
   useOnClickOutside(ref, () => setIsOpen(false));
 
   if (!user) {
@@ -213,7 +205,7 @@ const UserMenu = ({ user, logout }: { user: UserType | null; logout: () => void 
         <div className="absolute top-14 right-0 w-72 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden z-[200] animate-in fade-in slide-in-from-top-5 duration-200">
           
           <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Signed in as</p>
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{t('signedInAs')}</p>
             <p className="text-sm font-black text-slate-900 dark:text-white truncate">
               {user.phone || user.email}
             </p>
@@ -229,13 +221,13 @@ const UserMenu = ({ user, logout }: { user: UserType | null; logout: () => void 
               >
                 <div className="flex items-center gap-2 mb-1">
                   <AlertCircle size={14} className="text-amber-600 dark:text-amber-500" />
-                  <span className="text-xs font-bold text-amber-700 dark:text-amber-400">Action Required</span>
+                  <span className="text-xs font-bold text-amber-700 dark:text-amber-400">{t('actionRequired')}</span>
                 </div>
                 <p className="text-[11px] font-medium text-amber-800/70 dark:text-amber-200/70 leading-tight">
-                  Your profile is incomplete. Add details to secure your account.
+                  {t('profileIncomplete')}
                 </p>
                 <div className="mt-2 flex items-center text-xs font-bold text-amber-700 dark:text-amber-400 group-hover:underline">
-                  Complete Profile <ChevronRight size={12} />
+                  {t('completeProfile')} <ChevronRight size={12} />
                 </div>
               </Link>
             </div>
@@ -246,7 +238,7 @@ const UserMenu = ({ user, logout }: { user: UserType | null; logout: () => void 
               className="flex items-center w-full gap-4 px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-gray-700 hover:text-green-600 dark:hover:text-green-400 rounded-lg transition"
             >
               <FontAwesomeIcon icon={faUser}/>
-              <span className="font-medium">Profile</span>
+              <span className="font-medium">{t('nav.profile')}</span>
             </button>
           </div>
           <div className="py-2">
@@ -255,7 +247,7 @@ const UserMenu = ({ user, logout }: { user: UserType | null; logout: () => void 
               className="flex items-center w-full gap-4 px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-gray-700 hover:text-green-600 dark:hover:text-green-400 rounded-lg transition"
             >
               <FontAwesomeIcon icon={faBagShopping}/>
-              <span className="font-medium">Orders</span>
+              <span className="font-medium">{t('nav.orders')}</span>
             </button>
           </div>
           <div className="py-2">
@@ -264,7 +256,7 @@ const UserMenu = ({ user, logout }: { user: UserType | null; logout: () => void 
               className="flex items-center w-full gap-4 px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-gray-700 hover:text-green-600 dark:hover:text-green-400 rounded-lg transition"
             >
               <FontAwesomeIcon icon={faCartArrowDown}/>
-              <span className="font-medium">Cart</span>
+              <span className="font-medium">{t('nav.cart')}</span>
             </button>
           </div>
           <div className="py-2">
@@ -273,7 +265,7 @@ const UserMenu = ({ user, logout }: { user: UserType | null; logout: () => void 
               className="flex items-center w-full gap-4 px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-gray-700 hover:text-green-600 dark:hover:text-green-400 rounded-lg transition"
             >
               <FontAwesomeIcon icon={faWallet}/>
-              <span className="font-medium">Wallet</span>
+              <span className="font-medium">{t('nav.wallet')}</span>
             </button>
           </div>
           <div className="py-2">
@@ -282,7 +274,7 @@ const UserMenu = ({ user, logout }: { user: UserType | null; logout: () => void 
               className="flex items-center w-full gap-4 px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-gray-700 hover:text-green-600 dark:hover:text-green-400 rounded-lg transition"
             >
               <FontAwesomeIcon icon={faGift}/>
-              <span className="font-medium">Coupons & Gift Cards</span>
+              <span className="font-medium">{t('nav.coupons')}</span>
             </button>
           </div>
           <div className="py-2">
@@ -291,7 +283,7 @@ const UserMenu = ({ user, logout }: { user: UserType | null; logout: () => void 
               className="flex items-center w-full gap-4 px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-gray-700 hover:text-green-600 dark:hover:text-green-400 rounded-lg transition"
             >
               <FontAwesomeIcon icon={faTag}/>
-              <span className="font-medium">Offers</span>
+              <span className="font-medium">{t('nav.offers')}</span>
             </button>
           </div>
 
@@ -304,7 +296,7 @@ const UserMenu = ({ user, logout }: { user: UserType | null; logout: () => void 
               className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors text-xs font-bold"
             >
               <LogOut size={16} />
-              <span>Sign Out</span>
+              <span>{t('nav.signOut')}</span>
             </button>
           </div>
         </div>

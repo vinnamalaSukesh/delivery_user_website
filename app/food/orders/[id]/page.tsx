@@ -5,11 +5,22 @@ import { useQuery } from "@tanstack/react-query"
 import { useParams, useRouter } from "next/navigation"
 import { ArrowLeft, MapPin, Receipt, Clock, CheckCircle2, XCircle, AlertCircle, ShoppingBag, CreditCard, Phone } from "lucide-react"
 import ReviewForm, { SubmittedReview } from "@/components/reviews/reviewForm"
+import { useTranslations } from "next-intl"
 
 function Page() {
+  const t = useTranslations('food.orderDetail')
   const params = useParams()
   const router = useRouter()
   const id = params.id as string
+
+  const orderStatusLabel = (status: string) => {
+    const labels: Record<string, string> = {
+      pending: t('orderStatus.pending'),
+      delivered: t('orderStatus.delivered'),
+      cancelled: t('orderStatus.cancelled'),
+    }
+    return labels[status] || status
+  }
 
   const { data: order, isLoading, isError } = useQuery({
     queryKey: ['order-details', id], 
@@ -54,8 +65,8 @@ function Page() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-slate-950 text-gray-500">
         <AlertCircle className="w-16 h-16 mb-4 text-brand-500/50" />
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Unable to load order details</h2>
-        <button onClick={() => router.back()} className="mt-4 text-brand-600 hover:underline">Go Back</button>
+        <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{t('loadErrorTitle')}</h2>
+        <button onClick={() => router.back()} className="mt-4 text-brand-600 hover:underline">{t('goBack')}</button>
       </div>
     )
   }
@@ -72,7 +83,7 @@ function Page() {
             onClick={() => router.back()} 
             className="flex items-center gap-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white mb-6 transition-colors"
         >
-            <ArrowLeft className="w-5 h-5" /> Back to Orders
+            <ArrowLeft className="w-5 h-5" /> {t('backToOrders')}
         </button>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -82,21 +93,21 @@ function Page() {
                     <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row justify-between gap-4">
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
-                                Order #{orderDetails._id?.slice(-6)}
+                                {t('orderId', { id: orderDetails._id?.slice(-6) })}
                             </h1>
                             <p className="text-gray-500 dark:text-gray-400 text-sm">
-                                Placed on {new Date(orderDetails.created_at).toLocaleString()}
+                                {t('placedOn', { date: new Date(orderDetails.created_at).toLocaleString() })}
                             </p>
                         </div>
                         <div className="flex items-center gap-2">
                             <span className={`px-4 py-1.5 rounded-full text-sm font-semibold capitalize flex items-center gap-2
-                                ${orderDetails.status === 'delivered' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 
-                                  orderDetails.status === 'cancelled' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' : 
+                                ${orderDetails.status === 'delivered' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                                  orderDetails.status === 'cancelled' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
                                   'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'}`}>
                                 {orderDetails.status === 'delivered' && <CheckCircle2 className="w-4 h-4" />}
                                 {orderDetails.status === 'cancelled' && <XCircle className="w-4 h-4" />}
                                 {orderDetails.status === 'pending' && <Clock className="w-4 h-4" />}
-                                {orderDetails.status}
+                                {orderStatusLabel(orderDetails.status)}
                             </span>
                         </div>
                     </div>
@@ -114,7 +125,7 @@ function Page() {
                                     </div>
                                     <div>
                                         <h3 className="font-bold text-lg text-gray-900 dark:text-white">
-                                            {subOrder.restaurant?.name || "Restaurant"}
+                                            {subOrder.restaurant?.name || t('restaurantFallback')}
                                         </h3>
                                         {subOrder.restaurant?.address && (
                                             <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-1">
@@ -170,40 +181,40 @@ function Page() {
             <div className="space-y-6">
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">
                     <h3 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                        <Receipt className="w-4 h-4" /> Bill Details
+                        <Receipt className="w-4 h-4" /> {t('billDetails')}
                     </h3>
                     <div className="space-y-3">
                         <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400">
-                            <span>Item Total</span>
+                            <span>{t('itemTotal')}</span>
                             <span>₹{orderDetails.items_price}</span>
                         </div>
                         <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400">
-                            <span>Delivery Fee</span>
+                            <span>{t('deliveryFee')}</span>
                             <span>₹{orderDetails.delivery_fee}</span>
                         </div>
                         <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400">
-                            <span>Platform Fee</span>
+                            <span>{t('platformFee')}</span>
                             <span>₹{orderDetails.platform_fee}</span>
                         </div>
                         <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400">
-                            <span>Taxes</span>
+                            <span>{t('taxes')}</span>
                             <span>₹{orderDetails.tax_fee}</span>
                         </div>
                         {orderDetails.coupons_discount > 0 && (
                              <div className="flex justify-between text-sm text-green-600 dark:text-green-400">
-                                <span>Discount</span>
+                                <span>{t('discount')}</span>
                                 <span>-₹{orderDetails.coupons_discount}</span>
                              </div>
                         )}
                         <div className="flex justify-between font-bold text-lg text-gray-900 dark:text-white pt-4 border-t border-gray-100 dark:border-gray-800 mt-2">
-                            <span>Total Amount</span>
+                            <span>{t('totalAmount')}</span>
                             <span>₹{orderDetails.final_price}</span>
                         </div>
                     </div>
                     <div className="mt-6 pt-4 border-t border-gray-100 dark:border-gray-800">
                         <div className="flex items-center justify-between text-sm">
                             <span className="text-gray-500 dark:text-gray-400 flex items-center gap-2">
-                                <CreditCard className="w-4 h-4" /> Payment
+                                <CreditCard className="w-4 h-4" /> {t('payment')}
                             </span>
                             <span className="font-medium text-gray-900 dark:text-white capitalize">
                                 {orderDetails.payment_method} ({orderDetails.payment_status})
@@ -213,24 +224,24 @@ function Page() {
                 </div>
 
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">
-                    <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Delivery Details</h3>
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-4">{t('deliveryDetails')}</h3>
                     {subOrders.length > 0 && subOrders[0].delivery_address ? (
                         <div className="flex items-start gap-3">
                             <MapPin className="w-5 h-5 text-gray-400 mt-0.5" />
                             <div>
-                                <p className="font-medium text-gray-900 dark:text-white">Delivery Address</p>
+                                <p className="font-medium text-gray-900 dark:text-white">{t('deliveryAddress')}</p>
                                 <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">
                                     {subOrders[0].delivery_address.full_address}
                                 </p>
                                 {subOrders[0].delivery_address.landmark && (
                                     <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">
-                                        Landmark: {subOrders[0].delivery_address.landmark}
+                                        {t('landmarkPrefix', { landmark: subOrders[0].delivery_address.landmark })}
                                     </p>
                                 )}
                             </div>
                         </div>
                     ) : (
-                        <p className="text-gray-500 text-sm">No delivery address found.</p>
+                        <p className="text-gray-500 text-sm">{t('noDeliveryAddress')}</p>
                     )}
                 </div>
             </div>

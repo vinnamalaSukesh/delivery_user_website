@@ -11,17 +11,21 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { openPaymentGateway, type PaymentGateway } from "@/lib/paymentHandlers";
 import { useConfigStore } from "@/store/config";
-
-const GATEWAY_LABELS: Record<string, string> = {
-    razorpay: 'Razorpay',
-    stripe: 'Card',
-    paypal: 'PayPal',
-}
+import { useTranslations } from 'next-intl';
 
 export default function CheckoutPage() {
+    const t = useTranslations('food.checkout')
     const { cart, setCart } = useCartStore()
     const { config } = useConfigStore()
     const paymentGateway = config?.payment_gateway as PaymentGateway | undefined
+    const gatewayLabel = (gateway: string) => {
+        const labels: Record<string, string> = {
+            razorpay: t('gatewayRazorpay'),
+            stripe: t('gatewayCard'),
+            paypal: t('gatewayPaypal'),
+        }
+        return labels[gateway] || gateway
+    }
     const router = useRouter()
     const queryClient = useQueryClient()
     const [step, setStep] = useState(1)
@@ -45,7 +49,7 @@ export default function CheckoutPage() {
     // Group items by store
     const storeItems = cart?.items?.reduce((acc: any, item: any) => {
         const storeId = typeof item.store === 'object' ? (item.store._id || item.store.id) : item.store
-        const storeName = typeof item.store === 'object' ? item.store.name : 'Store'
+        const storeName = typeof item.store === 'object' ? item.store.name : t('unnamedStore')
         if (!acc[storeId]) {
             acc[storeId] = {
                 id: storeId,
@@ -78,7 +82,7 @@ export default function CheckoutPage() {
         },
         onError: () => {
             setLocationStatus('no-match')
-            toast.error("Couldn't resolve your location to a delivery region")
+            toast.error(t('toastLocationResolveError'))
         }
     })
 
@@ -97,7 +101,7 @@ export default function CheckoutPage() {
             },
             () => {
                 setLocationStatus('denied')
-                toast.error("Location permission denied")
+                toast.error(t('toastLocationDenied'))
             }
         )
     }
@@ -197,11 +201,11 @@ export default function CheckoutPage() {
                 location: [0, 0],
                 is_default: false
             })
-            toast.success("Address added successfully")
+            toast.success(t('toastAddressAdded'))
         },
         onError: (error) => {
             console.error('Failed to add address:', error)
-            toast.error("Failed to add address")
+            toast.error(t('toastAddressAddFailed'))
         }
     })
 
@@ -213,7 +217,7 @@ export default function CheckoutPage() {
         },
         onError: (error) => {
             console.error('Failed to update cart:', error);
-            toast.error("Failed to update cart");
+            toast.error(t('toastCartUpdateFailed'));
         }
     });
 
@@ -287,19 +291,19 @@ export default function CheckoutPage() {
         },
         onError: (error) => {
             console.error('Failed to place order:', error);
-            toast.error("Failed to place order");
+            toast.error(t('toastOrderFailed'));
         }
     });
 
     const handlePlaceOrder = () => {
         if (orderType === 'delivery' && !selectedAddressId) {
-            toast.error("Please select an address")
+            toast.error(t('toastSelectAddress'))
             return
         }
 
         if (orderType === 'take_away' && pickupTimeOption === 'custom') {
             if (!customPickupTime || customPickupTime < minPickupTime) {
-                toast.error("Please select a valid pickup time")
+                toast.error(t('toastSelectPickupTime'))
                 return
             }
         }
@@ -347,13 +351,13 @@ export default function CheckoutPage() {
     if (!cart || !cart.items || cart.items.length === 0) {
         return (
             <div className="min-h-screen bg-gray-50 w-full dark:bg-slate-950 flex flex-col items-center justify-center p-4">
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Your cart is empty</h2>
-                <p className="text-gray-500 dark:text-gray-400 mb-6">Add items from restaurants to start your order</p>
-                <button 
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t('cartEmptyTitle')}</h2>
+                <p className="text-gray-500 dark:text-gray-400 mb-6">{t('cartEmptySubtitle')}</p>
+                <button
                     onClick={() => router.push('/')}
                     className="px-6 py-3 bg-brand-600 text-white rounded-xl font-bold hover:bg-brand-700 transition-colors"
                 >
-                    Browse Restaurants
+                    {t('browseRestaurants')}
                 </button>
             </div>
         )
@@ -366,7 +370,7 @@ export default function CheckoutPage() {
                     <button onClick={() => step === 2 ? setStep(1) : router.back()} className="p-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full transition-colors">
                         <ArrowLeft size={24} className="text-gray-700 dark:text-gray-200" />
                     </button>
-                    <h1 className="text-2xl font-black text-gray-900 dark:text-white">{step === 1 ? 'Checkout' : 'Delivery Details'}</h1>
+                    <h1 className="text-2xl font-black text-gray-900 dark:text-white">{step === 1 ? t('headerCheckout') : t('headerDeliveryDetails')}</h1>
                 </div>
 
                 {step === 1 ? (
@@ -374,7 +378,7 @@ export default function CheckoutPage() {
                     <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-gray-800">
                         {stores.length > 1 && (
                             <div className="mb-6">
-                                <h2 className="font-bold text-lg mb-4 text-gray-900 dark:text-white">Select Restaurant</h2>
+                                <h2 className="font-bold text-lg mb-4 text-gray-900 dark:text-white">{t('selectRestaurant')}</h2>
                                 <div className="flex flex-wrap gap-3">
                                     {stores.map((store: any) => (
                                         <label key={store.id} className={`flex items-center gap-2 px-4 py-2 rounded-xl border cursor-pointer transition-all ${activeStoreId === store.id ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-600' : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-800'}`}>
@@ -393,20 +397,20 @@ export default function CheckoutPage() {
                         )}
 
                         <div className="mb-6">
-                            <h2 className="font-bold text-lg mb-4 text-gray-900 dark:text-white">Order Type</h2>
+                            <h2 className="font-bold text-lg mb-4 text-gray-900 dark:text-white">{t('orderType')}</h2>
                             <div className="flex gap-4">
-                                <select 
-                                    value={orderType} 
+                                <select
+                                    value={orderType}
                                     onChange={(e) => setOrderType(e.target.value)}
                                     className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all"
                                 >
-                                    <option value="delivery">Delivery</option>
-                                    <option value="take_away">Pickup</option>
+                                    <option value="delivery">{t('orderTypeDelivery')}</option>
+                                    <option value="take_away">{t('orderTypePickup')}</option>
                                 </select>
                             </div>
                         </div>
 
-                        <h2 className="font-bold text-lg mb-4 text-gray-900 dark:text-white">Order Summary</h2>
+                        <h2 className="font-bold text-lg mb-4 text-gray-900 dark:text-white">{t('orderSummary')}</h2>
                         <div className="divide-y divide-gray-100 dark:divide-gray-800">
                             {currentStoreItems.map((item: any, index: number) => (
                                 <div key={index} className="py-4 flex gap-4">
@@ -423,7 +427,7 @@ export default function CheckoutPage() {
                                         
                                         {item.addons && item.addons.length > 0 && (
                                             <div className="text-xs flex items-center gap-4 text-gray-500 dark:text-gray-400 mt-1 space-y-0.5">
-                                                <h3 className="font-bold text-gray-900 dark:text-white text-base">Addons:</h3>
+                                                <h3 className="font-bold text-gray-900 dark:text-white text-base">{t('addons')}</h3>
                                                 {item.addons.map((group: any, idx: number) => (
                                                     <div key={idx}>
                                                         {group.addons.map((addon: any) => addon.name).join(', ')}
@@ -463,11 +467,11 @@ export default function CheckoutPage() {
                             <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
                                 <h2 className="font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2">
                                     <TicketPercent size={20} />
-                                    Coupons for you
+                                    {t('couponsForYou')}
                                 </h2>
                                 {locationStatus === 'detected' ? (
                                     <span className="text-xs font-medium text-green-600 dark:text-green-400 flex items-center gap-1">
-                                        <Check size={14} /> Delivering to {nearbyRegions.map(r => r.name).join(', ')}
+                                        <Check size={14} /> {t('deliveringTo', { regions: nearbyRegions.map(r => r.name).join(', ') })}
                                     </span>
                                 ) : (
                                     <button
@@ -476,21 +480,21 @@ export default function CheckoutPage() {
                                         className="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline disabled:opacity-50 flex items-center gap-1"
                                     >
                                         <MapPin size={14} />
-                                        {locationStatus === 'detecting' ? 'Detecting location...' : 'Detect my location for regional offers'}
+                                        {locationStatus === 'detecting' ? t('detectingLocation') : t('detectLocationCta')}
                                     </button>
                                 )}
                             </div>
                             {locationStatus === 'unsupported' && (
-                                <p className="text-xs text-red-500 mb-3">Location detection isn't supported in this browser.</p>
+                                <p className="text-xs text-red-500 mb-3">{t('locationUnsupported')}</p>
                             )}
                             {locationStatus === 'denied' && (
-                                <p className="text-xs text-red-500 mb-3">Location permission denied — enable it in your browser settings to see regional offers.</p>
+                                <p className="text-xs text-red-500 mb-3">{t('locationDenied')}</p>
                             )}
                             {locationStatus === 'no-match' && (
-                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">No regional offers available at your current location.</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{t('noRegionalOffers')}</p>
                             )}
                             {availableCoupons.length === 0 ? (
-                                <p className="text-sm text-gray-500 dark:text-gray-400">No coupons available right now.</p>
+                                <p className="text-sm text-gray-500 dark:text-gray-400">{t('noCouponsAvailable')}</p>
                             ) : (
                             <div className="grid gap-3 sm:grid-cols-2">
                                 {availableCoupons.map((coupon: any) => {
@@ -505,13 +509,13 @@ export default function CheckoutPage() {
                                                 <div>
                                                     <p className="font-extrabold text-brand-700 dark:text-brand-300 tracking-wide">{coupon.code}</p>
                                                     <p className="text-sm text-gray-700 dark:text-gray-300 mt-1">
-                                                        {coupon.discount_type === 'PERCENTAGE' && `${coupon.discount_value}% off`}
-                                                        {coupon.discount_type === 'FLAT_AMOUNT' && `₹${coupon.discount_value} off`}
-                                                        {coupon.discount_type === 'FREE_DELIVERY' && 'Free delivery'}
-                                                        {coupon.max_discount_amount ? ` (up to ₹${coupon.max_discount_amount})` : ''}
+                                                        {coupon.discount_type === 'PERCENTAGE' && t('couponPercentageOff', { value: coupon.discount_value })}
+                                                        {coupon.discount_type === 'FLAT_AMOUNT' && t('couponFlatAmountOff', { value: coupon.discount_value })}
+                                                        {coupon.discount_type === 'FREE_DELIVERY' && t('couponFreeDelivery')}
+                                                        {coupon.max_discount_amount ? t('couponUpTo', { amount: coupon.max_discount_amount }) : ''}
                                                     </p>
                                                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                                        {eligible ? `Min order ₹${coupon.min_order_value}` : `Add ₹${coupon.min_order_value - subtotal} more to unlock`}
+                                                        {eligible ? t('couponMinOrder', { value: coupon.min_order_value }) : t('couponAddMore', { value: coupon.min_order_value - subtotal })}
                                                     </p>
                                                 </div>
                                                 {isSelected ? (
@@ -527,7 +531,7 @@ export default function CheckoutPage() {
                                                         disabled={!eligible}
                                                         className="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-slate-700 disabled:cursor-not-allowed transition-colors"
                                                     >
-                                                        Apply
+                                                        {t('apply')}
                                                     </button>
                                                 )}
                                             </div>
@@ -544,11 +548,11 @@ export default function CheckoutPage() {
                             <label className={`flex items-center justify-between gap-3 ${walletBalance <= 0 ? 'opacity-50' : 'cursor-pointer'}`}>
                                 <span className="flex items-center gap-2 font-bold text-lg text-gray-900 dark:text-white">
                                     <WalletIcon size={20} />
-                                    Use Wallet Balance
+                                    {t('useWalletBalance')}
                                 </span>
                                 <div className="flex items-center gap-3">
                                     <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                                        ₹{walletBalance} available
+                                        {t('walletAvailable', { amount: walletBalance })}
                                     </span>
                                     <input
                                         type="checkbox"
@@ -563,24 +567,24 @@ export default function CheckoutPage() {
                     )}
 
                     <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-gray-800">
-                        <h2 className="font-bold text-lg mb-4 text-gray-900 dark:text-white">Bill Details</h2>
+                        <h2 className="font-bold text-lg mb-4 text-gray-900 dark:text-white">{t('billDetails')}</h2>
                         <div className="space-y-3 text-sm font-medium">
                             <div className="flex justify-between text-gray-600 dark:text-gray-400">
-                                <span>Item Total</span>
+                                <span>{t('itemTotal')}</span>
                                 <span>₹{subtotal}</span>
                             </div>
                             <div className="flex justify-between text-gray-600 dark:text-gray-400">
-                                <span>Delivery Fee</span>
+                                <span>{t('deliveryFee')}</span>
                                 <span>₹{deliveryFee}</span>
                             </div>
                             <div className="flex justify-between text-gray-600 dark:text-gray-400">
-                                <span>Platform Fee</span>
+                                <span>{t('platformFee')}</span>
                                 <span>₹{platformFee}</span>
                             </div>
                             {couponDiscount > 0 && (
                                 <div className="flex justify-between text-green-600 dark:text-green-400">
                                     <span className="flex items-center gap-1">
-                                        Coupon ({selectedCoupon?.code})
+                                        {t('couponLabel', { code: selectedCoupon?.code })}
                                         <button onClick={() => setSelectedCoupon(null)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
                                             <X size={14} />
                                         </button>
@@ -591,7 +595,7 @@ export default function CheckoutPage() {
                             {walletAmountUsed > 0 && (
                                 <div className="flex justify-between text-green-600 dark:text-green-400">
                                     <span className="flex items-center gap-1">
-                                        Wallet Balance
+                                        {t('walletBalanceLabel')}
                                         <button onClick={() => setUseWalletBalance(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
                                             <X size={14} />
                                         </button>
@@ -600,7 +604,7 @@ export default function CheckoutPage() {
                                 </div>
                             )}
                             <div className="border-t border-gray-100 dark:border-gray-800 pt-3 mt-3 flex justify-between font-black text-lg text-gray-900 dark:text-white">
-                                <span>To Pay</span>
+                                <span>{t('toPay')}</span>
                                 <span>₹{total}</span>
                             </div>
                         </div>
@@ -611,7 +615,7 @@ export default function CheckoutPage() {
                         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-gray-800">
                             {orderType === 'delivery' ? (
                             <>
-                            <h2 className="font-bold text-lg mb-4 text-gray-900 dark:text-white">Delivery Address</h2>
+                            <h2 className="font-bold text-lg mb-4 text-gray-900 dark:text-white">{t('deliveryAddress')}</h2>
                             <div className="space-y-4 mb-6">
                                 {addresses?.map((addr: any) => {
                                     const addressId = addr._id || addr.id;
@@ -628,7 +632,7 @@ export default function CheckoutPage() {
                                                     <p className="text-sm text-gray-500 dark:text-gray-400">
                                                         {addr.city}, {addr.state} - {addr.pincode}
                                                     </p>
-                                                    {addr.landmark && <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Landmark: {addr.landmark}</p>}
+                                                    {addr.landmark && <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t('landmarkPrefix', { landmark: addr.landmark })}</p>}
                                                 </div>
                                                 {selectedAddressId === addressId && <Check className="ml-auto text-brand-500" size={20} />}
                                             </div>
@@ -643,61 +647,61 @@ export default function CheckoutPage() {
                                     className="w-full py-3 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-xl text-gray-500 dark:text-gray-400 font-medium hover:border-brand-500 hover:text-brand-500 transition-colors flex items-center justify-center gap-2"
                                 >
                                     <PlusIcon size={20} />
-                                    Add New Address
+                                    {t('addNewAddress')}
                                 </button>
                             ) : (
                                 <div className="space-y-4 bg-gray-50 dark:bg-slate-800/50 p-4 rounded-xl">
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Full Address</label>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('fullAddressLabel')}</label>
                                         <textarea
                                             value={newAddress.full_address}
                                             onChange={(e) => setNewAddress({...newAddress, full_address: e.target.value})}
                                             className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all"
                                             rows={3}
-                                            placeholder="Enter your complete address"
+                                            placeholder={t('fullAddressPlaceholder')}
                                         />
                                     </div>
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Landmark</label>
+                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('landmarkLabel')}</label>
                                             <input
                                                 type="text"
                                                 value={newAddress.landmark}
                                                 onChange={(e) => setNewAddress({...newAddress, landmark: e.target.value})}
                                                 className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all"
-                                                placeholder="Nearby landmark"
+                                                placeholder={t('landmarkPlaceholder')}
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Pincode</label>
+                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('pincodeLabel')}</label>
                                             <input
                                                 type="text"
                                                 value={newAddress.pincode}
                                                 onChange={(e) => setNewAddress({...newAddress, pincode: e.target.value})}
                                                 className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all"
-                                                placeholder="123456"
+                                                placeholder={t('pincodePlaceholder')}
                                             />
                                         </div>
                                     </div>
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">City</label>
+                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('cityLabel')}</label>
                                             <input
                                                 type="text"
                                                 value={newAddress.city}
                                                 onChange={(e) => setNewAddress({...newAddress, city: e.target.value})}
                                                 className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all"
-                                                placeholder="City"
+                                                placeholder={t('cityPlaceholder')}
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">State</label>
+                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('stateLabel')}</label>
                                             <input
                                                 type="text"
                                                 value={newAddress.state}
                                                 onChange={(e) => setNewAddress({...newAddress, state: e.target.value})}
                                                 className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all"
-                                                placeholder="State"
+                                                placeholder={t('statePlaceholder')}
                                             />
                                         </div>
                                     </div>
@@ -706,14 +710,14 @@ export default function CheckoutPage() {
                                             onClick={() => setShowNewAddressForm(false)}
                                             className="flex-1 px-4 py-2 rounded-lg font-bold text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors"
                                         >
-                                            Cancel
+                                            {t('cancel')}
                                         </button>
                                         <button
                                             onClick={() => createAddressMutation.mutate(newAddress)}
                                             disabled={createAddressMutation.isPending}
                                             className="flex-1 px-4 py-2 bg-brand-600 text-white rounded-lg font-bold hover:bg-brand-700 disabled:opacity-50 transition-colors"
                                         >
-                                            {createAddressMutation.isPending ? 'Saving...' : 'Save Address'}
+                                            {createAddressMutation.isPending ? t('saving') : t('saveAddress')}
                                         </button>
                                     </div>
                                 </div>
@@ -723,7 +727,7 @@ export default function CheckoutPage() {
                                 <>
                                 <h2 className="font-bold text-lg mb-4 text-gray-900 dark:text-white flex items-center gap-2">
                                     <Clock size={20} />
-                                    Pickup Time
+                                    {t('pickupTime')}
                                 </h2>
                                 <div className="space-y-4">
                                     <label className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all ${pickupTimeOption === 'asap' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
@@ -736,22 +740,22 @@ export default function CheckoutPage() {
                                             className="w-5 h-5 text-brand-600 focus:ring-brand-500"
                                         />
                                         <div>
-                                            <span className="font-bold text-gray-900 dark:text-white block">ASAP</span>
-                                            <span className="text-sm text-gray-500 dark:text-gray-400">Estimated: {minPickupTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                                            <span className="font-bold text-gray-900 dark:text-white block">{t('asap')}</span>
+                                            <span className="text-sm text-gray-500 dark:text-gray-400">{t('estimatedTime', { time: minPickupTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) })}</span>
                                         </div>
                                     </label>
-                                    
+
                                     <label className={`flex flex-col gap-3 p-4 rounded-xl border cursor-pointer transition-all ${pickupTimeOption === 'custom' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
                                         <div className="flex items-center gap-3">
-                                            <input 
-                                                type="radio" 
-                                                name="pickupTime" 
-                                                value="custom" 
-                                                checked={pickupTimeOption === 'custom'} 
+                                            <input
+                                                type="radio"
+                                                name="pickupTime"
+                                                value="custom"
+                                                checked={pickupTimeOption === 'custom'}
                                                 onChange={(e) => setPickupTimeOption(e.target.value)}
                                                 className="w-5 h-5 text-brand-600 focus:ring-brand-500"
                                             />
-                                            <span className="font-bold text-gray-900 dark:text-white">Custom Time</span>
+                                            <span className="font-bold text-gray-900 dark:text-white">{t('customTime')}</span>
                                         </div>
                                         {pickupTimeOption === 'custom' && (
                                             <DatePicker
@@ -760,7 +764,7 @@ export default function CheckoutPage() {
                                                 showTimeSelect
                                                 showTimeSelectOnly
                                                 timeIntervals={15}
-                                                timeCaption="Time"
+                                                timeCaption={t('timeCaption')}
                                                 dateFormat="h:mm aa"
                                                 minTime={minPickupTime} 
                                                 maxTime={(() => { const d = new Date(); d.setHours(23, 59, 0, 0); return d; })()}
@@ -774,7 +778,7 @@ export default function CheckoutPage() {
                         </div>
 
                         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-gray-800">
-                            <h2 className="font-bold text-lg mb-4 text-gray-900 dark:text-white">Payment Method</h2>
+                            <h2 className="font-bold text-lg mb-4 text-gray-900 dark:text-white">{t('paymentMethod')}</h2>
                             <div className="space-y-3">
                                 <label className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all ${paymentMethod === 'online' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20' : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-800/50'}`}>
                                     <input 
@@ -786,19 +790,19 @@ export default function CheckoutPage() {
                                         className="w-5 h-5 text-brand-600 focus:ring-brand-500"
                                     />
                                     <span className="font-medium text-gray-900 dark:text-white">
-                                        Pay Online{paymentGateway ? ` (${GATEWAY_LABELS[paymentGateway] || paymentGateway})` : ''}
+                                        {t('payOnline')}{paymentGateway ? ` (${gatewayLabel(paymentGateway)})` : ''}
                                     </span>
                                 </label>
                                 <label className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all ${paymentMethod === 'cod' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20' : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-800/50'}`}>
-                                    <input 
-                                        type="radio" 
-                                        name="payment" 
-                                        value="cod" 
-                                        checked={paymentMethod === 'cod'} 
+                                    <input
+                                        type="radio"
+                                        name="payment"
+                                        value="cod"
+                                        checked={paymentMethod === 'cod'}
                                         onChange={(e) => setPaymentMethod(e.target.value)}
                                         className="w-5 h-5 text-brand-600 focus:ring-brand-500"
                                     />
-                                    <span className="font-medium text-gray-900 dark:text-white">Cash on Delivery</span>
+                                    <span className="font-medium text-gray-900 dark:text-white">{t('cashOnDelivery')}</span>
                                 </label>
                             </div>
                         </div>
@@ -809,23 +813,23 @@ export default function CheckoutPage() {
             <div className="ml-auto border-t border-gray-200 dark:border-gray-800 p-4 md:p-6 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-50">
                 <div className="max-w-3xl mx-auto flex items-center justify-between gap-6">
                     <div>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-bold tracking-wider mb-0.5">Total</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-bold tracking-wider mb-0.5">{t('total')}</p>
                         <p className="text-2xl font-black text-gray-900 dark:text-white">₹{total}</p>
                     </div>
                     {step === 1 ? (
-                        <button 
+                        <button
                             className="flex-1 bg-brand-600 hover:bg-brand-700 text-white py-2 px-8 rounded-lg font-bold text-lg shadow-xl shadow-brand-600/20 transition-all transform active:scale-95"
                             onClick={() => setStep(2)}
                         >
-                            Proceed
+                            {t('proceed')}
                         </button>
                     ) : (
-                        <button 
+                        <button
                             className="flex-1 bg-brand-600 hover:bg-brand-700 text-white py-2 px-8 rounded-lg font-bold text-lg shadow-xl shadow-brand-600/20 transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                             onClick={handlePlaceOrder}
                             disabled={orderMutation.isPending || (orderType === 'delivery' && !selectedAddressId)}
                         >
-                            {orderMutation.isPending ? 'Placing Order...' : paymentMethod === 'online' ? 'Proceed to Payment' : 'Place Order'}
+                            {orderMutation.isPending ? t('placingOrder') : paymentMethod === 'online' ? t('proceedToPayment') : t('placeOrder')}
                         </button>
                     )}
                 </div>
