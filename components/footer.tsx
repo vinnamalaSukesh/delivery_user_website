@@ -60,17 +60,17 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/cuisines" className="hover:text-green-500 transition">
+                <Link href="/cuisines" prefetch={false} className="hover:text-green-500 transition">
                   {t('quickLinks.cuisines')}
                 </Link>
               </li>
               <li>
-                <Link href="/deals" className="hover:text-green-500 transition">
+                <Link href="/deals" prefetch={false} className="hover:text-green-500 transition">
                   {t('quickLinks.dealsAndOffers')}
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-green-500 transition">
+                <Link href="/about" prefetch={false} className="hover:text-green-500 transition">
                   {t('quickLinks.aboutUs')}
                 </Link>
               </li>
@@ -82,22 +82,22 @@ export default function Footer() {
             <h3 className="text-white font-semibold mb-4">{t('forRestaurants.title')}</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/partner" className="hover:text-green-500 transition">
+                <Link href="/partner" prefetch={false} className="hover:text-green-500 transition">
                   {t('forRestaurants.partnerWithUs')}
                 </Link>
               </li>
               <li>
-                <Link href="/vendor-login" className="hover:text-green-500 transition">
+                <Link href="/vendor-login" prefetch={false} className="hover:text-green-500 transition">
                   {t('forRestaurants.vendorLogin')}
                 </Link>
               </li>
               <li>
-                <Link href="/vendor-app" className="hover:text-green-500 transition">
+                <Link href="/vendor-app" prefetch={false} className="hover:text-green-500 transition">
                   {t('forRestaurants.downloadVendorApp')}
                 </Link>
               </li>
               <li>
-                <Link href="/guidelines" className="hover:text-green-500 transition">
+                <Link href="/guidelines" prefetch={false} className="hover:text-green-500 transition">
                   {t('forRestaurants.guidelines')}
                 </Link>
               </li>
@@ -109,22 +109,22 @@ export default function Footer() {
             <h3 className="text-white font-semibold mb-4">{t('support.title')}</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/help" className="hover:text-green-500 transition">
+                <Link href="/help" prefetch={false} className="hover:text-green-500 transition">
                   {t('support.helpCenter')}
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-green-500 transition">
+                <Link href="/contact" prefetch={false} className="hover:text-green-500 transition">
                   {t('support.contactUs')}
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-green-500 transition">
+                <Link href="/privacy" prefetch={false} className="hover:text-green-500 transition">
                   {t('support.privacyPolicy')}
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="hover:text-green-500 transition">
+                <Link href="/terms" prefetch={false} className="hover:text-green-500 transition">
                   {t('support.termsAndConditions')}
                 </Link>
               </li>
