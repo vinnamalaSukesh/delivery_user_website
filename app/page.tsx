@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMotorcycle, faBagShopping, faUtensils, faArrowRight, faSearch, faHamburger, faPizzaSlice, faIceCream, faCoffee } from "@fortawesome/free-solid-svg-icons";
 import Header from "@/components/header";
+import BackendWakeupBanner from "@/components/backend-wakeup-banner";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
@@ -50,7 +51,8 @@ export default function Home() {
       <Header />
       
       <div className="relative w-full pt-24 pb-20 px-4 md:pt-36 md:pb-32 overflow-hidden">
-        
+        <BackendWakeupBanner />
+
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
           <svg 
             className="absolute top-0 left-0 w-[200%] h-full opacity-60 dark:opacity-20 animate-wave-slow"
