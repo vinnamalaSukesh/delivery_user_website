@@ -35,7 +35,7 @@ const LoginSideBar = ({ isOpen, onClose }: LoginSideBarProps) => {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otp, setOtp] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { setUser } = useAuthStore(); 
+  const { setUser, setAuth } = useAuthStore();
 
   useEffect(() => {
     if (!isOpen) {
@@ -58,14 +58,7 @@ const LoginSideBar = ({ isOpen, onClose }: LoginSideBarProps) => {
 
     setIsLoading(true);
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/send-otp`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ phone_number: phoneNumber }),
-      });
-
-      if (!response.ok) throw new Error('Failed to send OTP');
+      await api.post('/auth/send-otp', { phone_number: phoneNumber });
 
       toast.success(t('otpSentSuccess'));
       setStep('OTP');
@@ -103,11 +96,12 @@ const LoginSideBar = ({ isOpen, onClose }: LoginSideBarProps) => {
     try {
       const response = await api.post(`/auth/customer/verify-otp`, {
         phone_number: phoneNumber,
-        otp_code: otp 
+        otp_code: otp
       });
 
       toast.success(t('loginSuccessful'));
       if (response.status === 200) {
+        setAuth(null, response.data.access_token, response.data.refresh_token);
         fetchProfile.mutate();
       }
 

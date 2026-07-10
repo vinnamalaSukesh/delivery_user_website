@@ -94,22 +94,17 @@ const CartButton = () => {
 };
 
 export default function Header() {
-  const { user, clearUser } = useAuthStore();
+  const { user, clearAuth } = useAuthStore();
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const t = useTranslations('header');
 
   const handleLogout = async () => {
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/auth/logout`,
-        { method: "GET", credentials: "include" }
-      );
-      if (response.ok) {
-        clearUser();
-        toast.success(t('logoutSuccess'));
-        router.push('/');
-      }
+      await api.get('/auth/logout');
+      clearAuth();
+      toast.success(t('logoutSuccess'));
+      router.push('/');
     } catch (error) {
       console.error("Error logging out:", error);
       toast.error(t('logoutFailed'));
