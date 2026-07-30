@@ -7,6 +7,7 @@ import { Minus, Plus, ArrowLeft, MapPin, Check, Plus as PlusIcon, Clock, TicketP
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { useState, useMemo, useEffect } from "react"
+import Script from "next/script"
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { openPaymentGateway, type PaymentGateway } from "@/lib/paymentHandlers";
@@ -365,6 +366,7 @@ export default function CheckoutPage() {
 
     return (
         <div className="min-h-screen w-full flex flex-col items-start justify-start bg-gray-50 dark:bg-slate-950 py-32 pt-15">
+            <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
             <div className="w-full mx-auto p-4 md:p-6 lg:p-8">
                 <div className="flex items-center gap-4 mb-6">
                     <button onClick={() => step === 2 ? setStep(1) : router.back()} className="p-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full transition-colors">

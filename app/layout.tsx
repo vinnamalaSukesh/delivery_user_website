@@ -6,7 +6,6 @@ import Footer from "@/components/footer";
 import Header from "@/components/header";
 import { Provider as TanstackQueryProvider } from "@/components/provider";
 import { ThemeProvider } from "next-themes";
-import Script from "next/script";
 import { LoginSidebarProvider } from "@/components/LoginSidebarContext";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
@@ -42,7 +41,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang={locale} dir={dir}>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased w-full`}>
-        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
         <main className="min-h-screen flex flex-col items-start justify-start w-full">
           <NextIntlClientProvider locale={locale} messages={messages}>
             <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
