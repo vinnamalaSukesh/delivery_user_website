@@ -496,5 +496,17 @@
     "otpPlaceholder": "• • • • • •",
     "verifyAndLogin": "تحقق وسجّل الدخول",
     "changePhoneNumber": "تغيير رقم الهاتف"
+  },
+  "chat": {
+    "title": "تحدث معنا",
+    "welcomeMessage": "مرحباً! كيف يمكنني مساعدتك اليوم؟",
+    "inputPlaceholder": "اكتب رسالة...",
+    "send": "إرسال",
+    "close": "إغلاق المحادثة",
+    "openChat": "فتح المحادثة",
+    "sendFailed": "فشل إرسال الرسالة. حاول مرة أخرى.",
+    "attachImage": "إرفاق صورة",
+    "removeImage": "إزالة الصورة",
+    "imageUploadFailed": "فشل تحميل الصورة. حاول مرة أخرى."
   }
 }

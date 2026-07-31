@@ -496,5 +496,17 @@
     "otpPlaceholder": "• • • • • •",
     "verifyAndLogin": "Verify & Login",
     "changePhoneNumber": "Change Phone Number"
+  },
+  "chat": {
+    "title": "Chat with us",
+    "welcomeMessage": "Hi! How can I help you today?",
+    "inputPlaceholder": "Type a message...",
+    "send": "Send",
+    "close": "Close chat",
+    "openChat": "Open chat",
+    "sendFailed": "Failed to send message. Please try again.",
+    "attachImage": "Attach a photo",
+    "removeImage": "Remove photo",
+    "imageUploadFailed": "Failed to upload photo. Please try again."
   }
 }

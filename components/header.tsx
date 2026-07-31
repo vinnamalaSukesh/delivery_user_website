@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { User, UserPlus, AlertCircle, ChevronRight, LogOut, Smartphone, ShoppingBag } from 'lucide-react';
+import { User, UserPlus, AlertCircle, ChevronRight, LogOut, Smartphone, ShoppingBag, MessageCircle } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import { User as UserType } from '../types/auth';
 import { useState, useEffect, useRef } from 'react';
@@ -19,6 +19,7 @@ import { useCartStore } from '@/store/cart';
 import { useLoginSidebar } from './LoginSidebarContext';
 import { useOnClickOutside } from '@/hooks/useOnClickOutside';
 import LanguageSwitcher from './language-switcher';
+import ChatInterface from './chat-interface';
 
 const CartButton = () => {
   const { user } = useAuthStore();
@@ -98,6 +99,7 @@ export default function Header() {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const t = useTranslations('header');
+  const [isChatOpen, setIsChatOpen] = useState(false);
 
   const handleLogout = async () => {
     try {
@@ -112,6 +114,7 @@ export default function Header() {
   };
 
   return (
+    <>
     <nav className="fixed top-0 left-0 right-0 z-[100] border border-red-400 h-[10vh] backdrop-blur-xl bg-white/70 dark:bg-slate-950/70 border-b border-slate-200/50 dark:border-slate-800/50 transition-all duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
@@ -122,6 +125,15 @@ export default function Header() {
 
           <div className="flex items-center gap-2 sm:gap-4">
             <CartButton />
+
+            <button
+              onClick={() => setIsChatOpen(true)}
+              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95"
+              aria-label={t('openChat')}
+            >
+              <MessageCircle size={20} />
+            </button>
+
             <div className="hidden sm:block h-6 w-[1px] bg-slate-200 dark:bg-slate-800 mx-2" />
 
             <button
@@ -143,6 +155,9 @@ export default function Header() {
         </div>
       </div>
     </nav>
+
+    <ChatInterface isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+    </>
   );
 }
 

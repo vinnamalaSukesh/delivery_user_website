@@ -8,7 +8,7 @@ export default function BackendWakeupBanner() {
   const { isSuccess } = useQuery({
     queryKey: ['backend-health-check'],
     queryFn: () => api.get('/'),
-    refetchInterval: 5000,
+    refetchInterval: (query) => (query.state.data ? false : 5000),
     refetchIntervalInBackground: true,
     retry: false,
   });
