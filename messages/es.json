@@ -507,6 +507,8 @@
     "sendFailed": "No se pudo enviar el mensaje. Inténtalo de nuevo.",
     "attachImage": "Adjuntar una foto",
     "removeImage": "Quitar foto",
-    "imageUploadFailed": "No se pudo subir la foto. Inténtalo de nuevo."
+    "imageUploadFailed": "No se pudo subir la foto. Inténtalo de nuevo.",
+    "signInPrompt": "Inicia sesión para empezar a chatear con nosotros.",
+    "signInButton": "Iniciar sesión"
   }
 }

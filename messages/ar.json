@@ -507,6 +507,8 @@
     "sendFailed": "فشل إرسال الرسالة. حاول مرة أخرى.",
     "attachImage": "إرفاق صورة",
     "removeImage": "إزالة الصورة",
-    "imageUploadFailed": "فشل تحميل الصورة. حاول مرة أخرى."
+    "imageUploadFailed": "فشل تحميل الصورة. حاول مرة أخرى.",
+    "signInPrompt": "سجّل الدخول لبدء المحادثة معنا.",
+    "signInButton": "تسجيل الدخول"
   }
 }

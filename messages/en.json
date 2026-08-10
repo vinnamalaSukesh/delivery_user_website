@@ -507,6 +507,8 @@
     "sendFailed": "Failed to send message. Please try again.",
     "attachImage": "Attach a photo",
     "removeImage": "Remove photo",
-    "imageUploadFailed": "Failed to upload photo. Please try again."
+    "imageUploadFailed": "Failed to upload photo. Please try again.",
+    "signInPrompt": "Sign in to start chatting with us.",
+    "signInButton": "Sign in"
   }
 }
