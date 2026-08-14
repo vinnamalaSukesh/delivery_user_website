@@ -10,6 +10,7 @@
     "completeProfile": "Completar perfil",
     "logoutSuccess": "Sesión cerrada correctamente",
     "logoutFailed": "No se pudo cerrar sesión",
+    "openChat": "Abrir chat",
     "nav": {
       "profile": "Perfil",
       "orders": "Pedidos",

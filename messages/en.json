@@ -10,6 +10,7 @@
     "completeProfile": "Complete Profile",
     "logoutSuccess": "Logged out successfully",
     "logoutFailed": "Failed to logout",
+    "openChat": "Open chat",
     "nav": {
       "profile": "Profile",
       "orders": "Orders",
