@@ -1,5 +1,9 @@
 export interface Modules {
-    food_delivery_model: string
+    app_name: string
+    app_logo: string
+    food_delivery_allowed: boolean
+    grocery_delivery_allowed: boolean
+    pharmacy_delivery_allowed: boolean
     take_away_allowed: boolean
     table_booking_allowed: boolean
     payment_gateway: string

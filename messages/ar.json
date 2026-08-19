@@ -286,7 +286,10 @@
       "toastCartUpdateFailed": "فشل تحديث السلة",
       "toastOrderFailed": "فشل تقديم الطلب",
       "toastSelectAddress": "يرجى تحديد عنوان",
-      "toastSelectPickupTime": "يرجى تحديد وقت استلام صالح"
+      "toastSelectPickupTime": "يرجى تحديد وقت استلام صالح",
+      "toastPaymentCancelled": "تم إلغاء الدفع",
+      "verifyingPayment": "جاري التحقق من الدفع...",
+      "toastPaymentVerificationFailed": "فشل التحقق من الدفع، يرجى التواصل مع الدعم"
     },
     "orders": {
       "loadErrorTitle": "تعذر تحميل الطلبات",

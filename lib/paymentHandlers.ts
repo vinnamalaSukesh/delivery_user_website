@@ -1,6 +1,5 @@
 import api from "@/components/request"
 import { toast } from "sonner"
-import { loadStripe, type Stripe } from "@stripe/stripe-js"
 
 export type PaymentGateway = 'razorpay' | 'stripe' | 'paypal'
 
@@ -30,7 +29,7 @@ export const openPaymentGateway = (gateway: PaymentGateway | undefined, options:
 
 // Shared by all gateways: tells the server the payment succeeded, clears the
 // paid-for cart items, and reports back to the caller.
-const finalizePayment = async (
+export const finalizePayment = async (
     verifyPayload: Record<string, any>,
     currentStoreItems: any[],
     onSuccess: () => void,
@@ -101,102 +100,20 @@ export const openRazorpayWindow = ({ orderData, currentStoreItems, onSuccess, on
     }
 }
 
-let stripePromise: Promise<Stripe | null> | null = null
-const getStripe = (publishableKey: string) => {
-    if (!stripePromise) {
-        stripePromise = loadStripe(publishableKey)
-    }
-    return stripePromise
-}
+// The Stripe redirect flow leaves the SPA entirely (full-page navigation to
+// Stripe's hosted Checkout page and back), so in-memory cart state doesn't
+// survive the round trip. We stash what /cart/food/remove needs in
+// sessionStorage, keyed by order id, and the stripe-return page reads it back.
+export const stripePendingItemsKey = (orderId: string) => `stripe_pending_${orderId}`
 
-// Minimal, dependency-free card modal built with Stripe Elements' vanilla DOM API
-// (no need to route this through React - it's a self-contained overlay).
 export const openStripeWindow = async ({ orderData, currentStoreItems, onSuccess, onError }: PaymentGatewayOptions) => {
-    const publishableKey = orderData.key_id || process.env.NEXT_PUBLIC_STRIPE_KEY
-    const clientSecret = orderData.client_secret
-
-    if (!publishableKey || !clientSecret) {
+    if (!orderData.checkout_url) {
         onError("Stripe payment could not be initialized. Please contact support.")
         return
     }
 
-    const stripe = await getStripe(publishableKey)
-    if (!stripe) {
-        onError("Stripe failed to load. Please refresh and try again.")
-        return
-    }
-
-    const overlay = document.createElement('div')
-    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;'
-    const modal = document.createElement('div')
-    modal.style.cssText = 'background:#fff;border-radius:12px;padding:24px;width:100%;max-width:400px;font-family:system-ui,sans-serif;'
-    modal.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-            <h3 style="margin:0;font-size:16px;font-weight:600;color:#111;">Pay with Card</h3>
-            <button id="stripe-close-btn" type="button" style="border:none;background:none;font-size:20px;line-height:1;cursor:pointer;color:#666;">&times;</button>
-        </div>
-        <div id="stripe-card-element" style="padding:12px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:8px;"></div>
-        <div id="stripe-card-errors" style="color:#dc2626;font-size:13px;min-height:18px;margin-bottom:12px;"></div>
-        <button id="stripe-pay-btn" type="button" style="width:100%;padding:10px;border-radius:8px;border:none;background:#f97316;color:#fff;font-weight:600;cursor:pointer;">Pay</button>
-    `
-    overlay.appendChild(modal)
-    document.body.appendChild(overlay)
-
-    const elements = stripe.elements()
-    const cardElement = elements.create('card')
-    cardElement.mount('#stripe-card-element')
-
-    let closed = false
-    const cleanup = () => {
-        if (closed) return
-        closed = true
-        cardElement.unmount()
-        document.body.removeChild(overlay)
-    }
-
-    const closeBtn = modal.querySelector('#stripe-close-btn') as HTMLButtonElement
-    const payBtn = modal.querySelector('#stripe-pay-btn') as HTMLButtonElement
-    const errorEl = modal.querySelector('#stripe-card-errors') as HTMLDivElement
-
-    closeBtn.onclick = () => {
-        cleanup()
-        onError("Payment cancelled")
-    }
-
-    payBtn.onclick = async () => {
-        payBtn.disabled = true
-        payBtn.textContent = 'Processing...'
-        errorEl.textContent = ''
-
-        const { paymentIntent, error } = await stripe.confirmCardPayment(clientSecret, {
-            payment_method: { card: cardElement }
-        })
-
-        if (error) {
-            errorEl.textContent = error.message || 'Payment failed. Please try again.'
-            payBtn.disabled = false
-            payBtn.textContent = 'Pay'
-            return
-        }
-
-        if (paymentIntent?.status !== 'succeeded') {
-            errorEl.textContent = 'Payment was not completed.'
-            payBtn.disabled = false
-            payBtn.textContent = 'Pay'
-            return
-        }
-
-        await finalizePayment({
-            order_id: orderData.order_id,
-            stripe_payment_intent_id: paymentIntent.id
-        }, currentStoreItems, () => {
-            cleanup()
-            onSuccess()
-        }, (err) => {
-            cleanup()
-            onError(err)
-        })
-    }
+    sessionStorage.setItem(stripePendingItemsKey(orderData.order_id), JSON.stringify(currentStoreItems))
+    window.location.href = orderData.checkout_url
 }
 
 const loadPayPalSdk = (clientId: string, currency: string): Promise<any> => {

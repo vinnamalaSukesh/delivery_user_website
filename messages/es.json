@@ -286,7 +286,10 @@
       "toastCartUpdateFailed": "No se pudo actualizar el carrito",
       "toastOrderFailed": "No se pudo realizar el pedido",
       "toastSelectAddress": "Selecciona una dirección",
-      "toastSelectPickupTime": "Selecciona una hora de recogida válida"
+      "toastSelectPickupTime": "Selecciona una hora de recogida válida",
+      "toastPaymentCancelled": "Pago cancelado",
+      "verifyingPayment": "Verificando tu pago...",
+      "toastPaymentVerificationFailed": "No se pudo verificar el pago, por favor contacta con soporte"
     },
     "orders": {
       "loadErrorTitle": "No se pudieron cargar los pedidos",

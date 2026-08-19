@@ -286,7 +286,10 @@
       "toastCartUpdateFailed": "Failed to update cart",
       "toastOrderFailed": "Failed to place order",
       "toastSelectAddress": "Please select an address",
-      "toastSelectPickupTime": "Please select a valid pickup time"
+      "toastSelectPickupTime": "Please select a valid pickup time",
+      "toastPaymentCancelled": "Payment cancelled",
+      "verifyingPayment": "Verifying your payment...",
+      "toastPaymentVerificationFailed": "Payment verification failed. Please contact support."
     },
     "orders": {
       "loadErrorTitle": "Unable to load orders",
