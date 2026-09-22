@@ -31,7 +31,7 @@ export default function CheckoutPage() {
     const queryClient = useQueryClient()
     const [step, setStep] = useState(1)
     const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null)
-    const [paymentMethod, setPaymentMethod] = useState('cod')
+    const [paymentMethod, setPaymentMethod] = useState('cash')
     const [orderType, setOrderType] = useState('delivery')
     const [pickupTimeOption, setPickupTimeOption] = useState('asap')
     const [customPickupTime, setCustomPickupTime] = useState<Date | null>(null)
@@ -795,12 +795,12 @@ export default function CheckoutPage() {
                                         {t('payOnline')}{paymentGateway ? ` (${gatewayLabel(paymentGateway)})` : ''}
                                     </span>
                                 </label>
-                                <label className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all ${paymentMethod === 'cod' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20' : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-800/50'}`}>
+                                <label className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all ${paymentMethod === 'cash' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20' : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-800/50'}`}>
                                     <input
                                         type="radio"
                                         name="payment"
-                                        value="cod"
-                                        checked={paymentMethod === 'cod'}
+                                        value="cash"
+                                        checked={paymentMethod === 'cash'}
                                         onChange={(e) => setPaymentMethod(e.target.value)}
                                         className="w-5 h-5 text-brand-600 focus:ring-brand-500"
                                     />
