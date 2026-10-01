@@ -174,7 +174,14 @@ function RestaurantsContent() {
 
   return (
     <div className="min-h-screen pt-[12vh] px-8">
-      <h1 className="text-2xl font-bold mb-6">{t('title')}</h1>
+      <h1 className="text-2xl font-bold mb-2">{t('title')}</h1>
+      <p className="mb-4 text-xs text-gray-400">
+        {sharedLocation
+          ? `lat: ${sharedLocation.lat}, long: ${sharedLocation.lng}`
+          : locationBootstrapping
+            ? 'Detecting location...'
+            : 'Location not detected'}
+      </p>
       <div className="flex items-center gap-6 mb-8">
         <SwitchComponent label={t('vegOnly')} checked={filters.is_pure_veg} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, is_pure_veg: checked }))} />
         <SwitchComponent label={t('takeAway')} checked={filters.type === 'takeaway'} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, type: checked ? 'takeaway' : 'all' }))} />
