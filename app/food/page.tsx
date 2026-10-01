@@ -7,10 +7,11 @@ import { ArrowRight, Bike, Clock, Leaf, MapPin, MoreHorizontal, Phone, ShoppingB
 import Link from "next/link";
 import Image from "next/image";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
-import { useEffect, useState, memo, Suspense } from "react";
+import { useState, memo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Switch } from "@/components/ui/switch";
 import { calculateDistance } from "@/lib/distanceCalculate";
+import { useLocationStore } from "@/store/location";
 import { useTranslations } from 'next-intl';
 
 export const RestaurantCard = memo(({ restaurant, lat, lng }: { restaurant: Restaurant, lat?: number, lng?: number }) => {
@@ -134,16 +135,35 @@ function RestaurantsContent() {
   const t = useTranslations('food.listing');
   const searchParams = useSearchParams()
   const [filters, setFilters] = useState<
-    { type: string; is_pure_veg: boolean; is_open: boolean; latitude: number | null; longitude: number | null }
-    >({ type: searchParams.get('type') || 'all', is_pure_veg: false, is_open: false, latitude: null, longitude: null })
-  const [error, setError] = useState<string | null>(null)
+    { type: string; is_pure_veg: boolean; is_open: boolean }
+    >({ type: searchParams.get('type') || 'all', is_pure_veg: false, is_open: false })
+
+  // Sourced from LocationBootstrap's silent IP-based lookup (or a precise GPS
+  // upgrade if the person explicitly requested one elsewhere) - this page
+  // never requests location itself. Used only for an optional "X km away"
+  // display, so having none just means restaurants show without distances.
+  const sharedLocation = useLocationStore((s) => s.location);
+  const locationBootstrapping = useLocationStore((s) => s.bootstrapping);
+
+  // Computed directly from the store on every render (not copied into local
+  // state via an effect) so the very first query fired after bootstrapping
+  // finishes already has the final lat/lng - avoiding a null-then-real
+  // double-fetch from queryKey changing a render later.
+  const queryFilters = {
+    ...filters,
+    latitude: sharedLocation?.lat ?? null,
+    longitude: sharedLocation?.lng ?? null,
+  };
 
   const { data: restaurants } = useQuery({
-      queryKey: ['restaurants', filters],
+      queryKey: ['restaurants', queryFilters],
       queryFn: async () => {
-          const res = await api.post('/food/restaurants/customer', filters)
+          const res = await api.post('/food/restaurants/customer', queryFilters)
           return res.data
       },
+      // Waits for LocationBootstrap's one-time IP lookup to settle (whether
+      // or not it finds anything) before firing at all.
+      enabled: !locationBootstrapping,
       staleTime: 1000 * 60 * 5,
       gcTime: 1000 * 60 * 10,
       refetchOnMount: false,
@@ -152,35 +172,6 @@ function RestaurantsContent() {
       retry: 1,
   })
 
-  useEffect(() => {
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setFilters((prev) => ({
-            ...prev,
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-          }));
-        },
-        (error) => {
-          console.error("Error getting location:", error);
-          setError(error.message)
-        }
-      );
-    } else {
-      console.log("Geolocation is not supported by this browser.");
-    }
-  }, []); 
-
-  if(error){
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="bg-red-100 text-red-700 px-4 py-2 rounded-md">
-          {t('errorFetchingLocation', { error })}
-        </div>
-      </div>
-    )
-  }
   return (
     <div className="min-h-screen pt-[12vh] px-8">
       <h1 className="text-2xl font-bold mb-6">{t('title')}</h1>
@@ -192,7 +183,7 @@ function RestaurantsContent() {
       </div>
       <div className="flex flex-wrap items-start justify-start gap-6">
         {restaurants?.map((restaurant: Restaurant) => (
-          <RestaurantCard key={restaurant.restaurant_id} restaurant={restaurant} lat={filters.latitude || undefined} lng={filters.longitude || undefined} />
+          <RestaurantCard key={restaurant.restaurant_id} restaurant={restaurant} lat={sharedLocation?.lat} lng={sharedLocation?.lng} />
         ))}
       </div>
     </div>

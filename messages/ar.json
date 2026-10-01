@@ -351,6 +351,7 @@
     "categoryNotAvailable": "البحث في هذه الفئة غير متاح حاليًا.",
     "gettingLocation": "جاري تحديد موقعك...",
     "locationRequired": "الوصول إلى الموقع مطلوب للبحث. يرجى تمكين خدمات الموقع.",
+    "useMyLocation": "استخدام موقعي",
     "loadingResults": "جاري تحميل النتائج...",
     "resultsFor": "نتائج البحث عن \"{query}\"",
     "nearbyRestaurantsAndDishes": "المطاعم والأطباق القريبة",

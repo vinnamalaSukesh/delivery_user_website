@@ -9,6 +9,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useCartStore } from "@/store/cart";
 import { AddonGroup, Cart, CartItem } from "@/types/cart";
 import VariantSelectionModal from "@/components/menu/variantSelectionModal";
+import { useLocationStore } from "@/store/location";
 import { useTranslations } from 'next-intl';
 
 const SearchPage = () => {
@@ -21,34 +22,16 @@ const SearchPage = () => {
     const type = params.type;
     const [restaurantsRef, setRestaurantsRef] = useState<HTMLDivElement | null>(null);
     const [menuItemsRef, setMenuItemsRef] = useState<HTMLDivElement | null>(null);
-    const [location, setLocation] = useState<{ latitude: number; longitude: number } | null>(null);
-    const [locationError, setLocationError] = useState<string | null>(null);
+    const sharedLocation = useLocationStore((s) => s.location);
+    const requestPreciseLocation = useLocationStore((s) => s.requestPreciseLocation);
+    const locationRequesting = useLocationStore((s) => s.requesting);
+    const location = sharedLocation ? { latitude: sharedLocation.lat, longitude: sharedLocation.lng } : null;
     const [isVariantModalOpen, setIsVariantModalOpen] = useState(false);
     const [selectedMenuItem, setSelectedMenuItem] = useState<any | null>(null);
     const [searchInput, setSearchInput] = useState(query);
     
     const queryClient = useQueryClient();
     const { cart, setCart } = useCartStore();
-
-    useEffect(() => {
-        if ("geolocation" in navigator) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    setLocation({
-                        latitude: position.coords.latitude,
-                        longitude: position.coords.longitude,
-                    });
-                },
-                (error) => {
-                    console.error("Error getting location:", error);
-                    setLocationError(error.message);
-                }
-            );
-        } else {
-            console.log("Geolocation is not supported by this browser.");
-            setLocationError("Geolocation is not supported");
-        }
-    }, []);
 
     useEffect(() => {
         setSearchInput(query);
@@ -280,20 +263,24 @@ const SearchPage = () => {
         );
     }
 
-    if (!location && !locationError) {
+    if (!location) {
+        // Normally resolved almost instantly by LocationBootstrap's silent
+        // IP lookup - this only shows if that's still in flight, or in the
+        // rare case it failed entirely, where a direct GPS request is
+        // offered as a manual fallback rather than blocking indefinitely.
         return (
             <main className="container mx-auto p-4 md:p-6 lg:p-8 pt-[10vh] min-h-screen">
                 {searchForm}
-                <div className="text-center p-8 text-brand-700 dark:text-brand-300">{t('gettingLocation')}</div>
-            </main>
-        );
-    }
-
-    if (locationError) {
-        return (
-            <main className="container mx-auto p-4 md:p-6 lg:p-8 pt-[10vh] min-h-screen">
-                {searchForm}
-                <div className="text-center p-8 text-brand-700 dark:text-brand-300">{t('locationRequired')}</div>
+                <div className="flex flex-col items-center gap-3 p-8 text-center text-brand-700 dark:text-brand-300">
+                    <p>{t('gettingLocation')}</p>
+                    <button
+                        onClick={requestPreciseLocation}
+                        disabled={locationRequesting}
+                        className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                    >
+                        {locationRequesting ? t('gettingLocation') : t('useMyLocation')}
+                    </button>
+                </div>
             </main>
         );
     }

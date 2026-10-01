@@ -7,6 +7,7 @@ import Header from "@/components/header";
 import { Provider as TanstackQueryProvider } from "@/components/provider";
 import { ThemeProvider } from "next-themes";
 import { LoginSidebarProvider } from "@/components/LoginSidebarContext";
+import LocationBootstrap from "@/components/LocationBootstrap";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { RTL_LOCALES, type SupportedLocale } from "@/i18n/locales";
@@ -47,6 +48,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <Toaster richColors position="bottom-right" />
                 <TanstackQueryProvider>
                   <LoginSidebarProvider>
+                      <LocationBootstrap />
                       <Header />
                       {children}
                       <Footer/>

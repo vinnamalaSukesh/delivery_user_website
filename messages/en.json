@@ -351,6 +351,7 @@
     "categoryNotAvailable": "Search for this category is not yet available.",
     "gettingLocation": "Getting your location...",
     "locationRequired": "Location access is required for search. Please enable location services.",
+    "useMyLocation": "Use my location",
     "loadingResults": "Loading results...",
     "resultsFor": "Search results for \"{query}\"",
     "nearbyRestaurantsAndDishes": "Nearby Restaurants and Dishes",

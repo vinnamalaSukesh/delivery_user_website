@@ -5,7 +5,10 @@ import { useQuery } from "@tanstack/react-query"
 import { useParams, useRouter } from "next/navigation"
 import { ArrowLeft, MapPin, Receipt, Clock, CheckCircle2, XCircle, AlertCircle, ShoppingBag, CreditCard, Phone } from "lucide-react"
 import ReviewForm, { SubmittedReview } from "@/components/reviews/reviewForm"
+import LiveTrackingPanel from "@/components/tracking/LiveTrackingPanel"
 import { useTranslations } from "next-intl"
+
+const ACTIVE_DELIVERY_STATUSES = ['driver_assigned', 'out_for_delivery']
 
 function Page() {
   const t = useTranslations('food.orderDetail')
@@ -134,6 +137,10 @@ function Page() {
                                         )}
                                     </div>
                                 </div>
+
+                                {ACTIVE_DELIVERY_STATUSES.includes(subOrder.status) && (
+                                    <LiveTrackingPanel restaurantOrderId={subOrder._id} />
+                                )}
 
                                 <div className="divide-y divide-gray-100 dark:divide-gray-800 border-t border-gray-100 dark:border-gray-800">
                                     {subOrder.items?.map((itemObj: any, idx: number) => (

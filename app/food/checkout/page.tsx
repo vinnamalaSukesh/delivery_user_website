@@ -38,12 +38,12 @@ export default function CheckoutPage() {
     const [selectedStoreId, setSelectedStoreId] = useState<string | null>(null)
     const [showNewAddressForm, setShowNewAddressForm] = useState(false)
     const [newAddress, setNewAddress] = useState({
-        full_address: 'H.No 1-98/3/F, Vittal Rao Nagar, Madhapur',
-        landmark: 'Near Image Hospitals',
-        city: 'Hyderabad',
-        state: 'Telangana',
-        pincode: '500081',
-        location: [17.4447, 78.3865],
+        full_address: '3rd Floor, 24th Main Road, HSR Layout, Sector 6',
+        landmark: 'Near Devarabeesanahalli Lake',
+        city: 'Bengaluru',
+        state: 'Karnataka',
+        pincode: '560102',
+        location: [12.9061, 77.6344], // ~1.3km from the Coastal Curries test restaurant (12.9121, 77.6444)
         is_default: true
     })
     
