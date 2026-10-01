@@ -14,10 +14,11 @@ interface LocationState {
   requesting: boolean;
   setLocation: (location: LatLng, source: LocationSource) => void;
   setBootstrapped: () => void;
-  // Precise GPS - only ever called from a direct user action (a "Use my
-  // current location" button), never automatically. The IP-based location
-  // from LocationBootstrap is the non-blocking default every page can use
-  // immediately; this is strictly an opt-in upgrade on top of it.
+  // Manual re-request for a "Use my location" button - LocationBootstrap
+  // already requests GPS automatically once on load (that's the primary
+  // accuracy source; IP-based is just the instant placeholder while it's
+  // pending). This exists for retrying after a denial/failure, e.g. once the
+  // person has fixed permissions in their browser's site settings.
   requestPreciseLocation: () => void;
 }
 
