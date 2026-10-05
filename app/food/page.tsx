@@ -143,7 +143,11 @@ function RestaurantsContent() {
   // never requests location itself. Used only for an optional "X km away"
   // display, so having none just means restaurants show without distances.
   const sharedLocation = useLocationStore((s) => s.location);
+  const locationSource = useLocationStore((s) => s.source);
   const locationBootstrapping = useLocationStore((s) => s.bootstrapping);
+  const ipError = useLocationStore((s) => s.ipError);
+  const gpsError = useLocationStore((s) => s.gpsError);
+  const gpsDenied = useLocationStore((s) => s.gpsDenied);
 
   // Computed directly from the store on every render (not copied into local
   // state via an effect) so the very first query fired after bootstrapping
@@ -177,11 +181,27 @@ function RestaurantsContent() {
       <h1 className="text-2xl font-bold mb-2">{t('title')}</h1>
       <p className="mb-4 text-xs text-gray-400">
         {sharedLocation
-          ? `lat: ${sharedLocation.lat}, long: ${sharedLocation.lng}`
+          ? `lat: ${sharedLocation.lat}, long: ${sharedLocation.lng} (source: ${locationSource})`
           : locationBootstrapping
             ? 'Detecting location...'
             : 'Location not detected'}
       </p>
+      {!sharedLocation && !locationBootstrapping && gpsDenied && (
+        // PERMISSION_DENIED can never be re-prompted by calling the API
+        // again - only the person changing it in their browser can fix it,
+        // so say that instead of a pointless raw error/retry button.
+        <p className="mb-4 text-xs text-amber-500">
+          Location is blocked for this site. Click the icon next to your browser&apos;s address bar, allow location,
+          then reload this page.
+        </p>
+      )}
+      {!sharedLocation && !locationBootstrapping && !gpsDenied && (ipError || gpsError) && (
+        <p className="mb-4 text-xs text-red-400">
+          {gpsError ? `GPS: ${gpsError}` : null}
+          {gpsError && ipError ? ' | ' : null}
+          {ipError ? `IP lookup: ${ipError}` : null}
+        </p>
+      )}
       <div className="flex items-center gap-6 mb-8">
         <SwitchComponent label={t('vegOnly')} checked={filters.is_pure_veg} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, is_pure_veg: checked }))} />
         <SwitchComponent label={t('takeAway')} checked={filters.type === 'takeaway'} onCheckedChange={(checked) => setFilters(prev => ({ ...prev, type: checked ? 'takeaway' : 'all' }))} />

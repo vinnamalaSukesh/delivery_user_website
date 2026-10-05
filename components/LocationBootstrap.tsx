@@ -17,16 +17,23 @@ import { fetchIpLocation } from '@/lib/ipLocation'
 //    few seconds, or fail/be denied.
 // Whichever source currently holds the location, a GPS success always wins
 // and overwrites it - never the other way around. Never blocks rendering:
-// if GPS fails/denied, the IP-based guess (or nothing) just stays.
+// if both fail, ipError/gpsError are recorded (see store/location.ts) so
+// /food can show *why* instead of a silent blank.
 export default function LocationBootstrap() {
   const setLocation = useLocationStore((s) => s.setLocation)
   const setBootstrapped = useLocationStore((s) => s.setBootstrapped)
+  const setIpError = useLocationStore((s) => s.setIpError)
+  const setGpsError = useLocationStore((s) => s.setGpsError)
   const gpsSettledRef = useRef(false)
 
   useEffect(() => {
     fetchIpLocation()
-      .then((loc) => {
-        if (loc && !gpsSettledRef.current) setLocation(loc, 'ip')
+      .then((result) => {
+        if (result.ok) {
+          if (!gpsSettledRef.current) setLocation(result.location, 'ip')
+        } else {
+          setIpError(result.error)
+        }
       })
       .finally(() => setBootstrapped())
 
@@ -36,11 +43,15 @@ export default function LocationBootstrap() {
           gpsSettledRef.current = true
           setLocation({ lat: position.coords.latitude, lng: position.coords.longitude }, 'gps')
         },
-        () => {
+        (error) => {
           gpsSettledRef.current = true
+          setGpsError(error)
         },
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
       )
+    } else {
+      gpsSettledRef.current = true
+      setGpsError('Geolocation API not available in this browser')
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

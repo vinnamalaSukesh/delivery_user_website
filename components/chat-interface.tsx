@@ -11,6 +11,7 @@ import { uploadFile } from '@/lib/uploadFile';
 import { useAuthStore } from '@/store/auth';
 import { useLoginSidebar } from './LoginSidebarContext';
 import { ChatApiRequest, ChatApiResponse, ChatMessage, ChatResultCard } from '@/types/chat';
+import { uuid } from '@/lib/uuid';
 
 function SpiceLevelBadge({ level }: { level: MenuItemCardSpiceLevel }) {
   if (level === 'none') return null;
@@ -117,7 +118,7 @@ export default function ChatInterface({ isOpen, onClose }: ChatInterfaceProps) {
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [coords, setCoords] = useState<{ lat?: number; long?: number }>({});
-  const [threadId] = useState(() => crypto.randomUUID());
+  const [threadId] = useState(() => uuid());
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -151,7 +152,7 @@ export default function ChatInterface({ isOpen, onClose }: ChatInterfaceProps) {
     onSuccess: (data) => {
       setMessages((prev) => [
         ...prev,
-        { id: crypto.randomUUID(), role: 'assistant', content: data.reply, results: data.results },
+        { id: uuid(), role: 'assistant', content: data.reply, results: data.results },
       ]);
     },
     onError: (error) => {
@@ -185,7 +186,7 @@ export default function ChatInterface({ isOpen, onClose }: ChatInterfaceProps) {
 
     setMessages((prev) => [
       ...prev,
-      { id: crypto.randomUUID(), role: 'user', content: prompt, image: pendingImage ?? undefined },
+      { id: uuid(), role: 'user', content: prompt, image: pendingImage ?? undefined },
     ]);
     setInput('');
     sendMessage.mutate({ prompt, image: pendingImage ?? undefined });

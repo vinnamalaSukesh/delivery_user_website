@@ -23,19 +23,37 @@
   },
   "home": {
     "hero": {
-      "badge": "Hungry? We got you.",
-      "titleLine1": "Taste the",
-      "titleHighlight": "Extraordinary",
-      "subtitle": "Order from the best local restaurants with easy, on-demand delivery.",
-      "searchPlaceholder": "What are you craving?",
-      "searchButton": "Search"
+      "badge": "Now delivering in your city",
+      "titleLine1": "Craving it?",
+      "titleHighlight": "We'll bring it.",
+      "subtitle": "Order from hundreds of local restaurants, track your rider live and pay your way. Hot food, honest prices, zero hassle.",
+      "searchPlaceholder": "Search restaurants, dishes, cuisines…",
+      "searchButton": "Find food",
+      "trust": [
+        "Free first delivery",
+        "Live order tracking",
+        "Secure payments"
+      ],
+      "orderEta": "Arriving in",
+      "orderMins": "12 min",
+      "orderStatus": "Rider is on the way",
+      "orderName": "Arjun · 4.9 ★",
+      "floatRating": "4.8 rated",
+      "floatOffer": "20% OFF your first order"
     },
     "categories": {
       "all": "All",
       "burger": "Burger",
       "pizza": "Pizza",
       "dessert": "Dessert",
-      "coffee": "Coffee"
+      "coffee": "Coffee",
+      "biryani": "Biryani",
+      "healthy": "Healthy",
+      "noodles": "Noodles",
+      "sushi": "Sushi",
+      "tacos": "Tacos",
+      "vegan": "Vegan",
+      "icecream": "Ice cream"
     },
     "cards": {
       "delivery": {
@@ -50,6 +68,193 @@
         "title": "Dine In",
         "subtitle": "Book your table"
       }
+    },
+    "nav": {
+      "services": "Services",
+      "how": "How it works",
+      "features": "Features",
+      "faq": "FAQ"
+    },
+    "stats": [
+      {
+        "value": "500+",
+        "label": "Partner restaurants"
+      },
+      {
+        "value": "50k+",
+        "label": "Happy customers"
+      },
+      {
+        "value": "25 min",
+        "label": "Average delivery"
+      },
+      {
+        "value": "4.8★",
+        "label": "Average rating"
+      }
+    ],
+    "services": {
+      "eyebrow": "Three ways to enjoy",
+      "title": "However you want your food",
+      "subtitle": "Delivery to your door, pickup on your schedule or a table waiting for you — all in one app.",
+      "delivery": {
+        "title": "Delivery",
+        "subtitle": "Hot to your doorstep",
+        "desc": "Real-time rider tracking from kitchen to door."
+      },
+      "takeaway": {
+        "title": "Take Away",
+        "subtitle": "Skip the queue",
+        "desc": "Order ahead and pick up when it's ready."
+      },
+      "dineIn": {
+        "title": "Dine In",
+        "subtitle": "Book your table",
+        "desc": "Reserve a table in seconds, no phone calls."
+      },
+      "cta": "Explore"
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "From craving to doorbell in four steps",
+      "steps": [
+        {
+          "title": "Set your location",
+          "desc": "Share your location or enter an address to see restaurants that deliver to you."
+        },
+        {
+          "title": "Pick your meal",
+          "desc": "Browse menus, filter by veg-only, cuisine or rating, and customise every dish."
+        },
+        {
+          "title": "Pay your way",
+          "desc": "Cards via Stripe, wallet balance, coupons and gift cards. Checkout is one tap."
+        },
+        {
+          "title": "Track & enjoy",
+          "desc": "Watch your rider on a live map and get notified the moment they arrive."
+        }
+      ]
+    },
+    "features": {
+      "eyebrow": "Why you'll love it",
+      "title": "Everything a food app should have",
+      "subtitle": "Built for people who care about their time, their money and their dinner.",
+      "items": {
+        "tracking": {
+          "title": "Live order tracking",
+          "desc": "Follow your rider in real time on the map with accurate ETAs and status updates at every step."
+        },
+        "payments": {
+          "title": "Secure payments",
+          "desc": "Pay by card with Stripe or use your in-app wallet. Every transaction is encrypted."
+        },
+        "coupons": {
+          "title": "Coupons & gift cards",
+          "desc": "Redeem offers, stack savings and send gift cards to people you love."
+        },
+        "chat": {
+          "title": "AI food assistant",
+          "desc": "Not sure what to eat? Chat with our assistant for recommendations in seconds."
+        },
+        "veg": {
+          "title": "Veg & dietary filters",
+          "desc": "Pure-veg badges and smart filters make it easy to find food that fits you."
+        },
+        "reviews": {
+          "title": "Honest reviews",
+          "desc": "Real ratings and photos from real customers help you choose with confidence."
+        },
+        "lang": {
+          "title": "Your language, your theme",
+          "desc": "Available in English, Español and العربية with full right-to-left support, plus light and dark mode."
+        }
+      },
+      "trackingDemo": {
+        "eta": "Arriving in 12 min",
+        "steps": [
+          "Order placed",
+          "Preparing",
+          "On the way",
+          "Delivered"
+        ]
+      }
+    },
+    "cuisines": {
+      "eyebrow": "Popular right now",
+      "title": "Whatever you're in the mood for"
+    },
+    "testimonials": {
+      "eyebrow": "Loved by foodies",
+      "title": "People are talking",
+      "items": [
+        {
+          "quote": "Delivery was faster than the estimate and the live map is addictive. My new default for weeknight dinners.",
+          "name": "Priya S.",
+          "role": "Product designer"
+        },
+        {
+          "quote": "The wallet and coupons save me real money every week. Checkout takes about ten seconds.",
+          "name": "Rahul M.",
+          "role": "Software engineer"
+        },
+        {
+          "quote": "I booked a table for my parents' anniversary in under a minute. No calls, no waiting, perfect evening.",
+          "name": "Ayesha K.",
+          "role": "Teacher"
+        }
+      ]
+    },
+    "join": {
+      "eyebrow": "Join the platform",
+      "title": "There's a place for everyone",
+      "customer": {
+        "title": "Order food",
+        "desc": "Create an account and get your first delivery free.",
+        "cta": "Start ordering"
+      },
+      "restaurant": {
+        "title": "Partner with us",
+        "desc": "Reach thousands of hungry customers and grow your restaurant.",
+        "cta": "Become a partner"
+      },
+      "rider": {
+        "title": "Deliver with us",
+        "desc": "Flexible hours, fast payouts and a rider app built for you.",
+        "cta": "Become a rider"
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Questions, answered",
+      "items": [
+        {
+          "q": "How fast is delivery?",
+          "a": "Most orders arrive in 25–35 minutes depending on distance and restaurant prep time. You'll see an accurate ETA before you pay."
+        },
+        {
+          "q": "Can I track my order?",
+          "a": "Yes. Once a rider picks up your food you can follow them live on the map until they reach your door."
+        },
+        {
+          "q": "Which payment methods do you accept?",
+          "a": "Credit and debit cards through Stripe, your in-app wallet balance, plus coupons and gift cards."
+        },
+        {
+          "q": "Can I order for pickup or book a table?",
+          "a": "Absolutely. Choose Take Away to skip the wait, or Dine In to reserve a table at participating restaurants."
+        },
+        {
+          "q": "How do I list my restaurant?",
+          "a": "Tap Partner with us, submit your details and our team will get you onboarded, usually within a couple of days."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Hungry yet?",
+      "subtitle": "Your next favourite meal is a few taps away.",
+      "button": "Order now",
+      "secondary": "Browse restaurants"
     }
   },
   "footer": {
@@ -76,7 +281,13 @@
       "privacyPolicy": "Privacy Policy",
       "termsAndConditions": "Terms & Conditions"
     },
-    "copyright": "© {year} Sattvic Foods. All rights reserved. Developed by Sukesh Reddy"
+    "copyright": "© {year} Sattvic Foods. All rights reserved. Developed by Sukesh Reddy",
+    "tagline": "Fresh food from the best local kitchens, delivered with care.",
+    "explore": "Explore",
+    "company": "Company",
+    "getApp": "Get the app",
+    "stayInTouch": "Fast, fresh and tracked live",
+    "madeWith": "Made with care"
   },
   "notFound": {
     "badge": "ERROR 404",

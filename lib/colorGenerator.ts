@@ -43,3 +43,38 @@ export function generatePalette(baseColor: string) {
     950: rgbToHex(...Object.values(mix(rgb, black, 80)) as [number, number, number]),
   };
 }
+
+const hexToHsl = (hex: string) => {
+  const { r, g, b } = hexToRgb(hex);
+  const [R, G, B] = [r / 255, g / 255, b / 255];
+  const max = Math.max(R, G, B), min = Math.min(R, G, B);
+  const l = (max + min) / 2;
+  const d = max - min;
+  let h = 0, s = 0;
+  if (d) {
+    s = d / (1 - Math.abs(2 * l - 1));
+    if (max === R) h = ((G - B) / d) % 6;
+    else if (max === G) h = (B - R) / d + 2;
+    else h = (R - G) / d + 4;
+    h = (h * 60 + 360) % 360;
+  }
+  return { h, s: s * 100, l: l * 100 };
+};
+
+const hslToHex = (h: number, s: number, l: number) => {
+  s /= 100; l /= 100;
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return rgbToHex(Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255));
+};
+
+/**
+ * Derives a supporting accent palette from the single theme colour:
+ * warm amber for most themes, deep teal when the theme is itself orange/yellow.
+ */
+export function generateAccentPalette(baseColor: string) {
+  const { h } = hexToHsl(baseColor);
+  const accentHue = h >= 20 && h <= 65 ? 190 : 42;
+  return generatePalette(hslToHex(accentHue, 92, 55));
+}

@@ -99,6 +99,8 @@ export default function Header() {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const t = useTranslations('header');
+  const tHome = useTranslations('home');
+  const pathname = usePathname();
   const [isChatOpen, setIsChatOpen] = useState(false);
 
   const handleLogout = async () => {
@@ -115,13 +117,27 @@ export default function Header() {
 
   return (
     <>
-    <nav className="fixed top-0 left-0 right-0 z-[100] border border-red-400 h-[10vh] backdrop-blur-xl bg-white/70 dark:bg-slate-950/70 border-b border-slate-200/50 dark:border-slate-800/50 transition-all duration-300">
+    <nav className="fixed top-0 left-0 right-0 z-[100] h-[10vh] backdrop-blur-xl bg-white/70 dark:bg-slate-950/70 border-b border-slate-200/50 dark:border-slate-800/50 transition-all duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
           
           <div className="flex items-center gap-3 group cursor-pointer" onClick={() => router.push('/')}>
             <Image src='/logo.png' alt='Sattvic Logo' width={72} height={72} className="object-contain rounded-xl" priority />
           </div>
+
+          {pathname === '/' && (
+            <div className="hidden items-center gap-1 lg:flex">
+              {(['services', 'how', 'features', 'faq'] as const).map((k) => (
+                <a
+                  key={k}
+                  href={`#${k}`}
+                  className="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                >
+                  {tHome(`nav.${k}`)}
+                </a>
+              ))}
+            </div>
+          )}
 
           <div className="flex items-center gap-2 sm:gap-4">
             <CartButton />

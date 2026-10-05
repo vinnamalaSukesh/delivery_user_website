@@ -139,3 +139,56 @@
   --color-brand-950: var(--color-brand-950);
   --color-brand-DEFAULT: var(--color-brand-500);
 }
+
+/* ---------- Landing page ---------- */
+html { scroll-behavior: smooth; }
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+
+@keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes pulse-ring { 0% { transform: scale(.8); opacity: .8; } 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes ride { 0% { offset-distance: 0%; } 100% { offset-distance: 100%; } }
+@keyframes dash { to { stroke-dashoffset: -24; } }
+
+.animate-float { animation: float-y 6s ease-in-out infinite; }
+.animate-float-slow { animation: float-y 9s ease-in-out infinite; }
+.animate-marquee { animation: marquee 40s linear infinite; }
+.animate-pulse-ring { animation: pulse-ring 2s ease-out infinite; }
+.animate-dash { animation: dash 1.2s linear infinite; }
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-brand-500) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-brand-500) 10%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .animate-float, .animate-float-slow, .animate-marquee, .animate-pulse-ring, .animate-dash { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+
+/* Supporting accent, derived from the theme colour at runtime (see components/provider.tsx). Amber defaults. */
+@theme {
+  --color-brand2-50: #fffbeb;
+  --color-brand2-100: #fef3c7;
+  --color-brand2-200: #fde68a;
+  --color-brand2-300: #fcd34d;
+  --color-brand2-400: #fbbf24;
+  --color-brand2-500: #f59e0b;
+  --color-brand2-600: #d97706;
+  --color-brand2-700: #b45309;
+  --color-brand2-800: #92400e;
+  --color-brand2-900: #78350f;
+  --color-brand2-950: #451a03;
+}

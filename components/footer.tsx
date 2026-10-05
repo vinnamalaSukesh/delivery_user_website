@@ -2,139 +2,97 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFacebook, faInstagram, faTwitter } from '@fortawesome/free-brands-svg-icons';
+import { faFacebook, faInstagram, faTwitter, faYoutube } from '@fortawesome/free-brands-svg-icons';
 import { useConfigStore } from '@/store/config';
 import { useTranslations } from 'next-intl';
 
 export default function Footer() {
   const { config } = useConfigStore()
   const t = useTranslations('footer');
+
+  const socials = [
+    { href: config?.facebook_link, icon: faFacebook, label: 'Facebook' },
+    { href: config?.twitter_link, icon: faTwitter, label: 'Twitter' },
+    { href: config?.instagram_link, icon: faInstagram, label: 'Instagram' },
+    { href: config?.youtube_link, icon: faYoutube, label: 'YouTube' },
+  ].filter((s) => s.href);
+
+  const columns = [
+    {
+      title: t('quickLinks.title'),
+      links: [
+        ['/food', t('quickLinks.browseRestaurants')],
+        ['/cuisines', t('quickLinks.cuisines')],
+        ['/deals', t('quickLinks.dealsAndOffers')],
+        ['/about', t('quickLinks.aboutUs')],
+      ],
+    },
+    {
+      title: t('forRestaurants.title'),
+      links: [
+        ['/partner', t('forRestaurants.partnerWithUs')],
+        ['/vendor-login', t('forRestaurants.vendorLogin')],
+        ['/vendor-app', t('forRestaurants.downloadVendorApp')],
+        ['/guidelines', t('forRestaurants.guidelines')],
+      ],
+    },
+    {
+      title: t('support.title'),
+      links: [
+        ['/help', t('support.helpCenter')],
+        ['/contact', t('support.contactUs')],
+        ['/privacy', t('support.privacyPolicy')],
+        ['/terms', t('support.termsAndConditions')],
+      ],
+    },
+  ];
+
   return (
-    <footer className="bg-gray-900 text-gray-300 w-full">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Image
-                src="/logo.png"
-                alt={t('brand')}
-                width={32}
-                height={32}
-                className="rounded-lg"
-              />
-              <span className="text-xl font-bold text-white">{t('brand')}</span>
+    <footer className="relative w-full overflow-hidden bg-zinc-950 text-zinc-400">
+      <div className="pointer-events-none absolute -top-40 start-1/2 h-80 w-[700px] -translate-x-1/2 rounded-full bg-brand-600/20 blur-3xl" />
+      <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-12 md:pt-16 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-[1.4fr_repeat(3,1fr)] lg:gap-12">
+          <div className="col-span-2 sm:col-span-3 lg:col-span-1">
+            <div className="flex items-center gap-3">
+              <Image src="/logo.png" alt={t('brand')} width={40} height={40} className="rounded-xl" />
+              <span className="text-xl font-black tracking-tight text-white">{t('brand')}</span>
             </div>
-            <p className="text-sm">
-              {t('description')}
-            </p>
-            <div className="flex gap-4 text-2xl">
-              {config?.facebook_link && (
-                <a href={config.facebook_link} className="hover:text-green-500 transition">
-                  <FontAwesomeIcon icon={faFacebook}/>
-                </a>
-              )}
-              {config?.twitter_link && (
-                <a href={config.twitter_link} className="hover:text-green-500 transition">
-                  <FontAwesomeIcon icon={faTwitter}/>
-                </a>
-              )}
-              {config?.instagram_link && (
-                <a href={config.instagram_link} className="hover:text-green-500 transition">
-                  <FontAwesomeIcon icon={faInstagram}/>
-                </a>
-              )}
-              {config?.youtube_link && (
-                <a href={config.youtube_link} className="hover:text-green-500 transition">
-                  <FontAwesomeIcon icon={['fab', 'youtube']} />
-                </a>
-              )}
+            <p className="mt-5 max-w-sm text-sm leading-relaxed">{t('description')}</p>
+            {socials.length > 0 && (
+              <div className="mt-6 flex gap-3">
+                {socials.map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.href ?? undefined}
+                    aria-label={s.label}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-lg text-zinc-300 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-brand-600 hover:text-white"
+                  >
+                    <FontAwesomeIcon icon={s.icon} />
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {columns.map((col) => (
+            <div key={col.title}>
+              <h3 className="mb-5 text-sm font-bold uppercase tracking-widest text-white">{col.title}</h3>
+              <ul className="space-y-3 text-sm">
+                {col.links.map(([href, label]) => (
+                  <li key={href}>
+                    <Link href={href} prefetch={false} className="transition hover:text-brand-400">{label}</Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-
-          <div>
-            <h3 className="text-white font-semibold mb-4">{t('quickLinks.title')}</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/food" className="hover:text-green-500 transition">
-                  {t('quickLinks.browseRestaurants')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/cuisines" prefetch={false} className="hover:text-green-500 transition">
-                  {t('quickLinks.cuisines')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/deals" prefetch={false} className="hover:text-green-500 transition">
-                  {t('quickLinks.dealsAndOffers')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" prefetch={false} className="hover:text-green-500 transition">
-                  {t('quickLinks.aboutUs')}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* For Restaurants */}
-          <div>
-            <h3 className="text-white font-semibold mb-4">{t('forRestaurants.title')}</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/partner" prefetch={false} className="hover:text-green-500 transition">
-                  {t('forRestaurants.partnerWithUs')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/vendor-login" prefetch={false} className="hover:text-green-500 transition">
-                  {t('forRestaurants.vendorLogin')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/vendor-app" prefetch={false} className="hover:text-green-500 transition">
-                  {t('forRestaurants.downloadVendorApp')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/guidelines" prefetch={false} className="hover:text-green-500 transition">
-                  {t('forRestaurants.guidelines')}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Support */}
-          <div>
-            <h3 className="text-white font-semibold mb-4">{t('support.title')}</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/help" prefetch={false} className="hover:text-green-500 transition">
-                  {t('support.helpCenter')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" prefetch={false} className="hover:text-green-500 transition">
-                  {t('support.contactUs')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy" prefetch={false} className="hover:text-green-500 transition">
-                  {t('support.privacyPolicy')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" prefetch={false} className="hover:text-green-500 transition">
-                  {t('support.termsAndConditions')}
-                </Link>
-              </li>
-            </ul>
-          </div>
+          ))}
         </div>
 
-        {/* Bottom Bar */}
-        <div className="border-t border-gray-800 mt-8 pt-8 text-center text-sm">
+        <div className="mt-10 flex md:mt-14 flex-col items-center justify-between gap-3 border-t border-white/10 pt-8 text-sm sm:flex-row">
           <p>{t('copyright', { year: new Date().getFullYear() })}</p>
+          <p className="text-zinc-500">{t('stayInTouch')}</p>
         </div>
       </div>
     </footer>

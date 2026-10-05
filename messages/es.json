@@ -23,19 +23,37 @@
   },
   "home": {
     "hero": {
-      "badge": "¿Hambre? Te tenemos cubierto.",
-      "titleLine1": "Saborea lo",
-      "titleHighlight": "Extraordinario",
-      "subtitle": "Pide de los mejores restaurantes locales con entrega fácil y a demanda.",
-      "searchPlaceholder": "¿Qué se te antoja?",
-      "searchButton": "Buscar"
+      "badge": "Ya repartimos en tu ciudad",
+      "titleLine1": "¿Se te antoja?",
+      "titleHighlight": "Te lo llevamos.",
+      "subtitle": "Pide a cientos de restaurantes locales, sigue a tu repartidor en vivo y paga como prefieras. Comida caliente, precios justos, cero complicaciones.",
+      "searchPlaceholder": "Busca restaurantes, platos, cocinas…",
+      "searchButton": "Buscar comida",
+      "trust": [
+        "Primer envío gratis",
+        "Seguimiento en vivo",
+        "Pagos seguros"
+      ],
+      "orderEta": "Llega en",
+      "orderMins": "12 min",
+      "orderStatus": "El repartidor va en camino",
+      "orderName": "Arjun · 4.9 ★",
+      "floatRating": "4.8 de valoración",
+      "floatOffer": "20% DTO en tu primer pedido"
     },
     "categories": {
-      "all": "Todos",
+      "all": "Todo",
       "burger": "Hamburguesa",
       "pizza": "Pizza",
       "dessert": "Postre",
-      "coffee": "Café"
+      "coffee": "Café",
+      "biryani": "Biryani",
+      "healthy": "Saludable",
+      "noodles": "Fideos",
+      "sushi": "Sushi",
+      "tacos": "Tacos",
+      "vegan": "Vegano",
+      "icecream": "Helado"
     },
     "cards": {
       "delivery": {
@@ -50,6 +68,193 @@
         "title": "Comer en el local",
         "subtitle": "Reserva tu mesa"
       }
+    },
+    "nav": {
+      "services": "Servicios",
+      "how": "Cómo funciona",
+      "features": "Funciones",
+      "faq": "Preguntas"
+    },
+    "stats": [
+      {
+        "value": "500+",
+        "label": "Restaurantes aliados"
+      },
+      {
+        "value": "50k+",
+        "label": "Clientes felices"
+      },
+      {
+        "value": "25 min",
+        "label": "Entrega promedio"
+      },
+      {
+        "value": "4.8★",
+        "label": "Valoración media"
+      }
+    ],
+    "services": {
+      "eyebrow": "Tres formas de disfrutar",
+      "title": "Como quieras tu comida",
+      "subtitle": "A tu puerta, para recoger cuando quieras o con una mesa esperándote, todo en una sola app.",
+      "delivery": {
+        "title": "Envío",
+        "subtitle": "Caliente a tu puerta",
+        "desc": "Seguimiento del repartidor en tiempo real."
+      },
+      "takeaway": {
+        "title": "Para llevar",
+        "subtitle": "Sin colas",
+        "desc": "Pide con antelación y recoge cuando esté listo."
+      },
+      "dineIn": {
+        "title": "En el local",
+        "subtitle": "Reserva tu mesa",
+        "desc": "Reserva en segundos, sin llamadas."
+      },
+      "cta": "Explorar"
+    },
+    "how": {
+      "eyebrow": "Cómo funciona",
+      "title": "Del antojo al timbre en cuatro pasos",
+      "steps": [
+        {
+          "title": "Indica tu ubicación",
+          "desc": "Comparte tu ubicación o escribe una dirección para ver los restaurantes que reparten allí."
+        },
+        {
+          "title": "Elige tu comida",
+          "desc": "Explora menús, filtra por vegetariano, cocina o valoración y personaliza cada plato."
+        },
+        {
+          "title": "Paga a tu manera",
+          "desc": "Tarjeta con Stripe, saldo de la cartera, cupones y tarjetas regalo. Pagar es un toque."
+        },
+        {
+          "title": "Sigue y disfruta",
+          "desc": "Mira a tu repartidor en el mapa y recibe un aviso cuando llegue."
+        }
+      ]
+    },
+    "features": {
+      "eyebrow": "Por qué te encantará",
+      "title": "Todo lo que una app de comida debe tener",
+      "subtitle": "Pensada para quienes valoran su tiempo, su dinero y su cena.",
+      "items": {
+        "tracking": {
+          "title": "Seguimiento en vivo",
+          "desc": "Sigue a tu repartidor en el mapa con tiempos estimados precisos y estados en cada paso."
+        },
+        "payments": {
+          "title": "Pagos seguros",
+          "desc": "Paga con tarjeta mediante Stripe o con tu cartera. Todas las transacciones van cifradas."
+        },
+        "coupons": {
+          "title": "Cupones y tarjetas regalo",
+          "desc": "Canjea ofertas, acumula ahorros y regala tarjetas a quien quieras."
+        },
+        "chat": {
+          "title": "Asistente con IA",
+          "desc": "¿No sabes qué comer? Chatea con nuestro asistente y recibe recomendaciones al instante."
+        },
+        "veg": {
+          "title": "Filtros vegetarianos",
+          "desc": "Insignias de 100% vegetariano y filtros inteligentes para encontrar lo que encaja contigo."
+        },
+        "reviews": {
+          "title": "Reseñas honestas",
+          "desc": "Valoraciones y fotos reales de clientes para elegir con confianza."
+        },
+        "lang": {
+          "title": "Tu idioma, tu tema",
+          "desc": "Disponible en English, Español y العربية con soporte total de derecha a izquierda, y modo claro y oscuro."
+        }
+      },
+      "trackingDemo": {
+        "eta": "Llega en 12 min",
+        "steps": [
+          "Pedido realizado",
+          "Preparando",
+          "En camino",
+          "Entregado"
+        ]
+      }
+    },
+    "cuisines": {
+      "eyebrow": "Lo más popular",
+      "title": "Lo que te apetezca"
+    },
+    "testimonials": {
+      "eyebrow": "Amado por foodies",
+      "title": "La gente habla",
+      "items": [
+        {
+          "quote": "El pedido llegó antes de lo previsto y el mapa en vivo engancha. Ya es mi opción para las cenas entre semana.",
+          "name": "Priya S.",
+          "role": "Diseñadora de producto"
+        },
+        {
+          "quote": "La cartera y los cupones me ahorran dinero cada semana. Pagar lleva unos diez segundos.",
+          "name": "Rahul M.",
+          "role": "Ingeniero de software"
+        },
+        {
+          "quote": "Reservé mesa para el aniversario de mis padres en menos de un minuto. Sin llamadas, noche perfecta.",
+          "name": "Ayesha K.",
+          "role": "Profesora"
+        }
+      ]
+    },
+    "join": {
+      "eyebrow": "Únete a la plataforma",
+      "title": "Hay un lugar para todos",
+      "customer": {
+        "title": "Pide comida",
+        "desc": "Crea tu cuenta y tu primer envío es gratis.",
+        "cta": "Empezar a pedir"
+      },
+      "restaurant": {
+        "title": "Sé nuestro socio",
+        "desc": "Llega a miles de clientes y haz crecer tu restaurante.",
+        "cta": "Hacerme socio"
+      },
+      "rider": {
+        "title": "Reparte con nosotros",
+        "desc": "Horarios flexibles, pagos rápidos y una app pensada para ti.",
+        "cta": "Ser repartidor"
+      }
+    },
+    "faq": {
+      "eyebrow": "Preguntas",
+      "title": "Preguntas frecuentes",
+      "items": [
+        {
+          "q": "¿Qué tan rápido es el envío?",
+          "a": "La mayoría de pedidos llega en 25–35 minutos según la distancia y la preparación. Verás un tiempo estimado exacto antes de pagar."
+        },
+        {
+          "q": "¿Puedo seguir mi pedido?",
+          "a": "Sí. Cuando el repartidor recoge tu comida puedes seguirlo en vivo en el mapa hasta tu puerta."
+        },
+        {
+          "q": "¿Qué métodos de pago aceptan?",
+          "a": "Tarjetas de crédito y débito con Stripe, saldo de tu cartera, además de cupones y tarjetas regalo."
+        },
+        {
+          "q": "¿Puedo pedir para recoger o reservar mesa?",
+          "a": "Claro. Elige Para llevar para evitar esperas, o En el local para reservar mesa en los restaurantes participantes."
+        },
+        {
+          "q": "¿Cómo registro mi restaurante?",
+          "a": "Pulsa Sé nuestro socio, envía tus datos y nuestro equipo te dará de alta, normalmente en un par de días."
+        }
+      ]
+    },
+    "cta": {
+      "title": "¿Ya tienes hambre?",
+      "subtitle": "Tu próxima comida favorita está a unos toques.",
+      "button": "Pedir ahora",
+      "secondary": "Ver restaurantes"
     }
   },
   "footer": {
@@ -76,7 +281,13 @@
       "privacyPolicy": "Política de privacidad",
       "termsAndConditions": "Términos y condiciones"
     },
-    "copyright": "© {year} Sattvic Foods. Todos los derechos reservados. Desarrollado por Sukesh Reddy"
+    "copyright": "© {year} Sattvic Foods. Todos los derechos reservados. Desarrollado por Sukesh Reddy",
+    "tagline": "Comida fresca de las mejores cocinas locales, entregada con cariño.",
+    "explore": "Explorar",
+    "company": "Empresa",
+    "getApp": "Descarga la app",
+    "stayInTouch": "Rápido, fresco y con seguimiento en vivo",
+    "madeWith": "Hecho con cariño"
   },
   "notFound": {
     "badge": "ERROR 404",

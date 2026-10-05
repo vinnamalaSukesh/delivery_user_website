@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import api from '@/components/request'
-import { generatePalette } from '../lib/colorGenerator'
+import { generatePalette, generateAccentPalette } from '../lib/colorGenerator'
 import { Modules } from '../types/config'
 import { useConfigStore } from '@/store/config'
 import { useShallow } from 'zustand/react/shallow'
@@ -31,6 +31,9 @@ function ThemeInitializer({ children }: { children: React.ReactNode }) {
     const palette = generatePalette(primaryColor)
     Object.entries(palette).forEach(([shade, value]) => {
       root.style.setProperty(`--color-brand-${shade}`, value)
+    })
+    Object.entries(generateAccentPalette(primaryColor)).forEach(([shade, value]) => {
+      root.style.setProperty(`--color-brand2-${shade}`, value)
     })
     if (config) setConfig(config)
   }, [primaryColor, config])

@@ -1,11 +1,12 @@
 import axios from "axios";
 import api from "@/components/request";
+import { uuid } from '@/lib/uuid';
 
 export const uploadFile = async (file: File, setIsFileUploading?: React.Dispatch<React.SetStateAction<{ [key: string]: boolean }>>, type?: string) => {
     if (setIsFileUploading && type) {
         setIsFileUploading(prev => ({ ...prev, [type]: true }));
     }
-    const uniqueFilename = `${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+    const uniqueFilename = `${uuid()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
     try {
         const { data } = await api.post('/files/upload', {
             filename: uniqueFilename,

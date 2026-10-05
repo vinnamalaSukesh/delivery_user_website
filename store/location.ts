@@ -12,8 +12,20 @@ interface LocationState {
   // the moment it resolves (queryKey changes -> duplicate fetch).
   bootstrapping: boolean;
   requesting: boolean;
+  // Debug visibility into why detection failed, since both sources
+  // otherwise fail silently (see LocationBootstrap) - shown on /food.
+  ipError: string | null;
+  gpsError: string | null;
+  // True specifically for GeolocationPositionError code 1 (PERMISSION_DENIED) -
+  // a browser will never show the native prompt again for this origin once
+  // that's the case, no matter how many times the API is called. Lets the UI
+  // show "here's how to fix it in your browser settings" instead of a
+  // pointless "Try Again" button that can only ever fail the same way.
+  gpsDenied: boolean;
   setLocation: (location: LatLng, source: LocationSource) => void;
   setBootstrapped: () => void;
+  setIpError: (error: string | null) => void;
+  setGpsError: (error: GeolocationPositionError | string | null) => void;
   // Manual re-request for a "Use my location" button - LocationBootstrap
   // already requests GPS automatically once on load (that's the primary
   // accuracy source; IP-based is just the instant placeholder while it's
@@ -27,20 +39,38 @@ export const useLocationStore = create<LocationState>((set) => ({
   source: null,
   bootstrapping: true,
   requesting: false,
+  ipError: null,
+  gpsError: null,
+  gpsDenied: false,
   setLocation: (location, source) => set({ location, source }),
   setBootstrapped: () => set({ bootstrapping: false }),
+  setIpError: (ipError) => set({ ipError }),
+  setGpsError: (error) => {
+    if (error === null) {
+      set({ gpsError: null, gpsDenied: false });
+    } else if (typeof error === 'string') {
+      set({ gpsError: error, gpsDenied: false });
+    } else {
+      set({ gpsError: `${error.message} (code ${error.code})`, gpsDenied: error.code === 1 });
+    }
+  },
   requestPreciseLocation: () => {
-    if (!('geolocation' in navigator)) return;
-    set({ requesting: true });
+    if (!('geolocation' in navigator)) {
+      set({ gpsError: 'Geolocation API not available in this browser', gpsDenied: false });
+      return;
+    }
+    set({ requesting: true, gpsError: null, gpsDenied: false });
     navigator.geolocation.getCurrentPosition(
       (position) => {
         set({
           location: { lat: position.coords.latitude, lng: position.coords.longitude },
           source: 'gps',
           requesting: false,
+          gpsError: null,
+          gpsDenied: false,
         });
       },
-      () => set({ requesting: false }),
+      (error) => set({ requesting: false, gpsError: `${error.message} (code ${error.code})`, gpsDenied: error.code === 1 }),
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
   },
