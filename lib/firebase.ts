@@ -1,6 +1,6 @@
 /**
  * Firebase Realtime DB client - reads live delivery tracking
- * (/tracking/{restaurant_order_id}) written by the backend on offer-accept
+ * (/tracking/{order_id}) written by the backend on offer-accept
  * and by delivery_boy_app's live GPS pings once a delivery is out for
  * delivery. Auth is via a custom token minted by the backend
  * (GET /auth/firebase-token, already used elsewhere in this app's api client),
@@ -51,12 +51,12 @@ export async function signInToFirebase(customToken: string) {
 }
 
 export function watchTracking(
-    restaurantOrderId: string,
+    orderId: string,
     callback: (data: Record<string, unknown> | null) => void,
     onError?: (error: Error) => void,
 ): Unsubscribe {
     return onValue(
-        ref(getFirebaseDb(), `/tracking/${restaurantOrderId}`),
+        ref(getFirebaseDb(), `/tracking/${orderId}`),
         (snapshot) => callback(snapshot.val()),
         (error) => onError?.(error),
     );

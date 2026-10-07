@@ -42,14 +42,8 @@ export default function OrdersPage() {
     retry: 1,
   })
 
-  const orders = (data?.sub_orders || []).map((subOrder: any) => {
-    const parentOrder = (data?.orders || []).find((o: any) => o._id === subOrder.order?.id)
-    return {
-      ...subOrder,
-      parentOrder,
-      final_price: subOrder.total_price
-    }
-  }).sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+  const orders = [...(data?.orders || [])]
+    .sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
   const reservations = data?.reservations || []
 
   if (isLoading) {
@@ -151,7 +145,7 @@ export default function OrdersPage() {
                           ))}
                       </div>
                       <div className="flex justify-end">
-                        <Link href={`/food/orders/${order.parentOrder?._id || order.order?.id}`} className="text-brand-600 dark:text-brand-400 text-sm font-semibold flex items-center gap-1 hover:underline">
+                        <Link href={`/food/orders/${order._id}`} className="text-brand-600 dark:text-brand-400 text-sm font-semibold flex items-center gap-1 hover:underline">
                             {t('viewDetails')} <ChevronRight className="w-4 h-4" />
                         </Link>
                       </div>

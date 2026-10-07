@@ -268,12 +268,21 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
     }, [cartData, setCart]);
 
     const cartMutation = useMutation({
-        mutationFn: ({ type, item }: { type: 'add' | 'remove', item: any }) => api.put(`/cart/food/${type}`, item),
+        mutationFn: ({ type, item, replace }: { type: 'add' | 'remove', item: any, replace?: boolean }) =>
+            api.put(`/cart/food/${type}`, item, { params: replace ? { replace_cart: true } : undefined }),
         onSuccess: (data) => {
             setCart(data.data);
             queryClient.invalidateQueries({queryKey: ['get-cart', 'food']});
         },
-        onError: (error) => {
+        onError: (error: any, variables) => {
+            // One cart = one restaurant: the server refuses items from a second restaurant
+            // until the customer agrees to clear the current cart.
+            if (error?.response?.data?.code === 'CART_RESTAURANT_MISMATCH') {
+                if (window.confirm('Your cart has items from another restaurant. Clear it and add this item instead?')) {
+                    cartMutation.mutate({ ...variables, replace: true });
+                }
+                return;
+            }
             console.error('Failed to update cart:', error);
         }
     });

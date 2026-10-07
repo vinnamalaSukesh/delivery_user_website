@@ -40,20 +40,13 @@ function Page() {
     retry: 1,
   })
 
-  const subOrderIds: string[] = (order?.sub_orders || []).map((subOrder: any) => subOrder._id)
-
-  const { data: reviewsBySubOrder } = useQuery({
-    queryKey: ['order-reviews', subOrderIds],
+  const { data: review } = useQuery({
+    queryKey: ['order-review', id],
     queryFn: async () => {
-      const results = await Promise.all(
-        subOrderIds.map((subOrderId) => api.get(`/reviews/order/${subOrderId}`).then((res) => res.data))
-      )
-      return subOrderIds.reduce((map: Record<string, any>, subOrderId, idx) => {
-        map[subOrderId] = results[idx]
-        return map
-      }, {})
+      const res = await api.get(`/reviews/order/${id}`)
+      return res.data
     },
-    enabled: subOrderIds.length > 0 && order?.order?.status === 'delivered',
+    enabled: !!id && order?.order?.status === 'delivered',
   })
 
   if (isLoading) {
@@ -77,7 +70,6 @@ function Page() {
   if (!order || !order.order) return null;
 
   const orderDetails = order.order;
-  const subOrders = order.sub_orders || [];
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-slate-950 pt-24 pb-10 px-4 transition-colors duration-300">
@@ -116,34 +108,33 @@ function Page() {
                     </div>
 
                     <div className="p-6">
-                        {subOrders.map((subOrder: any, index: number) => (
-                            <div key={subOrder._id || index} className="mb-8 last:mb-0">
+                        <div>
                                 <div className="flex items-start gap-4 mb-4">
                                     <div className="w-12 h-12 rounded-lg bg-gray-100 dark:bg-gray-800 flex-shrink-0 overflow-hidden flex items-center justify-center text-gray-400">
-                                        {subOrder.restaurant?.image ? (
-                                            <img src={subOrder.restaurant.image} alt={subOrder.restaurant.name} className="w-full h-full object-cover" />
+                                        {orderDetails.restaurant?.image ? (
+                                            <img src={orderDetails.restaurant.image} alt={orderDetails.restaurant.name} className="w-full h-full object-cover" />
                                         ) : (
                                             <ShoppingBag className="w-6 h-6 opacity-50" />
                                         )}
                                     </div>
                                     <div>
                                         <h3 className="font-bold text-lg text-gray-900 dark:text-white">
-                                            {subOrder.restaurant?.name || t('restaurantFallback')}
+                                            {orderDetails.restaurant?.name || t('restaurantFallback')}
                                         </h3>
-                                        {subOrder.restaurant?.address && (
+                                        {orderDetails.restaurant?.address && (
                                             <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-1">
-                                                <MapPin className="w-3 h-3" /> {subOrder.restaurant.address}
+                                                <MapPin className="w-3 h-3" /> {orderDetails.restaurant.address}
                                             </p>
                                         )}
                                     </div>
                                 </div>
 
-                                {ACTIVE_DELIVERY_STATUSES.includes(subOrder.status) && (
-                                    <LiveTrackingPanel restaurantOrderId={subOrder._id} />
+                                {ACTIVE_DELIVERY_STATUSES.includes(orderDetails.status) && (
+                                    <LiveTrackingPanel orderId={orderDetails._id} />
                                 )}
 
                                 <div className="divide-y divide-gray-100 dark:divide-gray-800 border-t border-gray-100 dark:border-gray-800">
-                                    {subOrder.items?.map((itemObj: any, idx: number) => (
+                                    {orderDetails.items?.map((itemObj: any, idx: number) => (
                                         <div key={idx} className="py-4 flex justify-between items-start">
                                             <div>
                                                 <p className="font-medium text-gray-900 dark:text-white flex items-center gap-2">
@@ -164,22 +155,21 @@ function Page() {
                                 </div>
 
                                 {orderDetails.status === 'delivered' && (
-                                    reviewsBySubOrder?.[subOrder._id] ? (
-                                        <SubmittedReview review={reviewsBySubOrder[subOrder._id]} />
+                                    review ? (
+                                        <SubmittedReview review={review} />
                                     ) : (
                                         <ReviewForm
-                                            subOrderId={subOrder._id}
-                                            restaurantId={subOrder.restaurant?.id}
+                                            orderId={orderDetails._id}
+                                            restaurantId={orderDetails.restaurant?.id}
                                             isDelivery={orderDetails.order_type === 'delivery'}
-                                            items={(subOrder.items || []).map((itemObj: any) => ({
+                                            items={(orderDetails.items || []).map((itemObj: any) => ({
                                                 itemId: itemObj.item?.id,
                                                 name: itemObj.name,
                                             }))}
                                         />
                                     )
                                 )}
-                            </div>
-                        ))}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -232,17 +222,17 @@ function Page() {
 
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">
                     <h3 className="font-semibold text-gray-900 dark:text-white mb-4">{t('deliveryDetails')}</h3>
-                    {subOrders.length > 0 && subOrders[0].delivery_address ? (
+                    {orderDetails.delivery_address ? (
                         <div className="flex items-start gap-3">
                             <MapPin className="w-5 h-5 text-gray-400 mt-0.5" />
                             <div>
                                 <p className="font-medium text-gray-900 dark:text-white">{t('deliveryAddress')}</p>
                                 <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">
-                                    {subOrders[0].delivery_address.full_address}
+                                    {orderDetails.delivery_address.full_address}
                                 </p>
-                                {subOrders[0].delivery_address.landmark && (
+                                {orderDetails.delivery_address.landmark && (
                                     <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">
-                                        {t('landmarkPrefix', { landmark: subOrders[0].delivery_address.landmark })}
+                                        {t('landmarkPrefix', { landmark: orderDetails.delivery_address.landmark })}
                                     </p>
                                 )}
                             </div>

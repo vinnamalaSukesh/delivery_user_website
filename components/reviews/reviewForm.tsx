@@ -53,12 +53,12 @@ type ReviewFormItem = {
 }
 
 function ReviewForm({
-  subOrderId,
+  orderId,
   restaurantId,
   items,
   isDelivery,
 }: {
-  subOrderId: string
+  orderId: string
   restaurantId: string
   items: ReviewFormItem[]
   isDelivery: boolean
@@ -82,7 +82,7 @@ function ReviewForm({
 
       const res = await api.post('/reviews/create', {
         restaurant: restaurantId,
-        order: subOrderId,
+        order: orderId,
         rating,
         delivery_rating: isDelivery && deliveryRating > 0 ? deliveryRating : undefined,
         text: text || undefined,
@@ -92,7 +92,7 @@ function ReviewForm({
     },
     onSuccess: () => {
       toast.success(t('thanksForReview'))
-      queryClient.invalidateQueries({ queryKey: ['order-reviews'] })
+      queryClient.invalidateQueries({ queryKey: ['order-review'] })
     },
     onError: (err: any) => {
       toast.error(err?.detail || err?.message || t('failedToSubmit'))

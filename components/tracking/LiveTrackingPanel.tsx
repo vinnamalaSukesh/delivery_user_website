@@ -18,7 +18,7 @@ const STATUS_LABEL: Record<TrackingNode['status'], string> = {
     out_for_delivery: 'Your order is on the way',
 }
 
-export default function LiveTrackingPanel({ restaurantOrderId }: { restaurantOrderId: string }) {
+export default function LiveTrackingPanel({ orderId }: { orderId: string }) {
     const [tracking, setTracking] = useState<TrackingNode | null>(null)
     const [debug, setDebug] = useState<string | null>(null)
 
@@ -38,7 +38,7 @@ export default function LiveTrackingPanel({ restaurantOrderId }: { restaurantOrd
                 }
                 await signInToFirebase(token)
                 unsubscribe = watchTracking(
-                    restaurantOrderId,
+                    orderId,
                     (data) => setTracking(data as TrackingNode | null),
                     (err) => setDebug(`Live tracking read failed: ${err.message}`),
                 )
@@ -46,7 +46,7 @@ export default function LiveTrackingPanel({ restaurantOrderId }: { restaurantOrd
             .catch(() => setDebug('Could not start live tracking for this order'))
 
         return () => unsubscribe?.()
-    }, [restaurantOrderId])
+    }, [orderId])
 
     if (!tracking) {
         return debug ? <p className="text-xs text-gray-400 mt-2">{debug}</p> : null
