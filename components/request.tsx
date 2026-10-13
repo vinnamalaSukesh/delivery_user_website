@@ -9,7 +9,17 @@ const api = axios.create({
   },
 });
 
+const getLanguage = () => {
+  if (typeof document === "undefined") return undefined;
+  const match = document.cookie.match(/(?:^|;\s*)NEXT_LOCALE=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : undefined;
+};
+
 api.interceptors.request.use((config) => {
+  const lang = getLanguage();
+  if (lang) {
+    config.headers["Accept-Language"] = lang;
+  }
   const accessToken = useAuthStore.getState().accessToken;
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
