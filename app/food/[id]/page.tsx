@@ -69,7 +69,7 @@ export default function RestaurantDetailPage() {
   }
 
   const isOpen = restaurant.is_open;
-  const googleMapsUrl = restaurant.google_maps_link || `https://www.google.com/maps/search/?api=1&query=${restaurant.location_coordinates?.long},${restaurant.location_coordinates?.lat}`;
+  const googleMapsUrl = restaurant.google_maps_link || `https://www.google.com/maps/search/?api=1&query=${restaurant.location_coordinates?.lat},${restaurant.location_coordinates?.long}`;
 
   return (
     <div className="min-h-screen flex mt-20 flex-col items-center justify-start w-full max-w-full overflow-x-hidden bg-white dark:bg-slate-950 transition-colors duration-300">

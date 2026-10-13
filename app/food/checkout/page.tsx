@@ -43,7 +43,7 @@ export default function CheckoutPage() {
         city: 'Bengaluru',
         state: 'Karnataka',
         pincode: '560102',
-        location: [12.9061, 77.6344], // ~1.3km from the Coastal Curries test restaurant (12.9121, 77.6444)
+        location: { long: 77.6344, lat: 12.9061 }, // ~1.3km from the Coastal Curries test restaurant (12.9121, 77.6444)
         is_default: true
     })
     
@@ -199,7 +199,7 @@ export default function CheckoutPage() {
                 city: '',
                 state: '',
                 pincode: '',
-                location: [0, 0],
+                location: { long: 0, lat: 0 },
                 is_default: false
             })
             toast.success(t('toastAddressAdded'))
