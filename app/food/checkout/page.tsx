@@ -13,6 +13,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import { openPaymentGateway, type PaymentGateway } from "@/lib/paymentHandlers";
 import { useConfigStore } from "@/store/config";
 import { useTranslations } from 'next-intl';
+import LocationPicker from "@/components/LocationPicker";
 
 export default function CheckoutPage() {
     const t = useTranslations('food.checkout')
@@ -37,13 +38,16 @@ export default function CheckoutPage() {
     const [customPickupTime, setCustomPickupTime] = useState<Date | null>(null)
     const [selectedStoreId, setSelectedStoreId] = useState<string | null>(null)
     const [showNewAddressForm, setShowNewAddressForm] = useState(false)
-    const [newAddress, setNewAddress] = useState({
-        full_address: '3rd Floor, 24th Main Road, HSR Layout, Sector 6',
-        landmark: 'Near Devarabeesanahalli Lake',
-        city: 'Bengaluru',
-        state: 'Karnataka',
-        pincode: '560102',
-        location: { long: 77.6344, lat: 12.9061 }, // ~1.3km from the Coastal Curries test restaurant (12.9121, 77.6444)
+    const [newAddress, setNewAddress] = useState<{
+        full_address: string, landmark: string, city: string, state: string, pincode: string,
+        location: { long: number, lat: number } | null, is_default: boolean
+    }>({
+        full_address: '',
+        landmark: '',
+        city: '',
+        state: '',
+        pincode: '',
+        location: null, // set only once the user confirms the pin on the map
         is_default: true
     })
     
@@ -199,7 +203,7 @@ export default function CheckoutPage() {
                 city: '',
                 state: '',
                 pincode: '',
-                location: { long: 0, lat: 0 },
+                location: null,
                 is_default: false
             })
             toast.success(t('toastAddressAdded'))
@@ -707,6 +711,10 @@ export default function CheckoutPage() {
                                             />
                                         </div>
                                     </div>
+                                    <LocationPicker
+                                        value={newAddress.location ? { lat: newAddress.location.lat, lng: newAddress.location.long } : null}
+                                        onChange={(p) => setNewAddress({...newAddress, location: { lat: p.lat, long: p.lng }})}
+                                    />
                                     <div className="flex gap-4 pt-2">
                                         <button
                                             onClick={() => setShowNewAddressForm(false)}
@@ -716,7 +724,7 @@ export default function CheckoutPage() {
                                         </button>
                                         <button
                                             onClick={() => createAddressMutation.mutate(newAddress)}
-                                            disabled={createAddressMutation.isPending}
+                                            disabled={createAddressMutation.isPending || !newAddress.location}
                                             className="flex-1 px-4 py-2 bg-brand-600 text-white rounded-lg font-bold hover:bg-brand-700 disabled:opacity-50 transition-colors"
                                         >
                                             {createAddressMutation.isPending ? t('saving') : t('saveAddress')}
