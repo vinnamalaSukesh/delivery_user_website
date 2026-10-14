@@ -12,6 +12,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { openPaymentGateway, type PaymentGateway } from "@/lib/paymentHandlers";
 import { useConfigStore } from "@/store/config";
+import { useAuthStore } from "@/store/auth";
 import { useTranslations } from 'next-intl';
 import LocationPicker from "@/components/LocationPicker";
 
@@ -38,6 +39,13 @@ export default function CheckoutPage() {
     const [customPickupTime, setCustomPickupTime] = useState<Date | null>(null)
     const [selectedStoreId, setSelectedStoreId] = useState<string | null>(null)
     const [showNewAddressForm, setShowNewAddressForm] = useState(false)
+    // Who the rider contacts for this delivery - the buyer's own number unless changed (e.g. a gift).
+    const authUser = useAuthStore((s) => s.user)
+    const [contactName, setContactName] = useState('')
+    const [contactPhone, setContactPhone] = useState('')
+    useEffect(() => {
+        if (authUser?.phone && !contactPhone) setContactPhone(authUser.phone)
+    }, [authUser?.phone])
     const [newAddress, setNewAddress] = useState<{
         full_address: string, landmark: string, city: string, state: string, pincode: string,
         location: { long: number, lat: number } | null, is_default: boolean
@@ -306,6 +314,11 @@ export default function CheckoutPage() {
             return
         }
 
+        if (orderType === 'delivery' && !/^\+?\d{7,15}$/.test(contactPhone.trim())) {
+            toast.error(t('toastInvalidContact'))
+            return
+        }
+
         if (orderType === 'take_away' && pickupTimeOption === 'custom') {
             if (!customPickupTime || customPickupTime < minPickupTime) {
                 toast.error(t('toastSelectPickupTime'))
@@ -347,6 +360,8 @@ export default function CheckoutPage() {
             total_price: total,
             final_price: total,
             address_id: orderType === 'delivery' ? selectedAddressId : null,
+            contact_name: orderType === 'delivery' ? contactName.trim() || null : null,
+            contact_phone: orderType === 'delivery' ? contactPhone.trim() : null,
             pickup_time: finalPickupTime,
             instructions: '',
         }
@@ -732,6 +747,34 @@ export default function CheckoutPage() {
                                     </div>
                                 </div>
                             )}
+
+                            <div className="mt-6 space-y-4">
+                                <div>
+                                    <h3 className="font-bold text-gray-900 dark:text-white">{t('contactTitle')}</h3>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">{t('contactHint')}</p>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('contactNameLabel')}</label>
+                                        <input
+                                            type="text"
+                                            value={contactName}
+                                            onChange={(e) => setContactName(e.target.value)}
+                                            className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all"
+                                            placeholder={t('contactNamePlaceholder')}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('contactPhoneLabel')}</label>
+                                        <input
+                                            type="tel"
+                                            value={contactPhone}
+                                            onChange={(e) => setContactPhone(e.target.value)}
+                                            className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
                             </>
                             ) : (
                                 <>
