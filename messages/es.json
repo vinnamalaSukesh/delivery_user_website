@@ -721,7 +721,7 @@
     "phoneNumberPlaceholder": "98765 43210",
     "sendOtp": "Enviar OTP",
     "otpCode": "Código OTP",
-    "otpPlaceholder": "• • • • • •",
+    "otpPlaceholder": "Ingresa 123456",
     "verifyAndLogin": "Verificar e iniciar sesión",
     "changePhoneNumber": "Cambiar número de teléfono"
   },

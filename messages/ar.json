@@ -721,7 +721,7 @@
     "phoneNumberPlaceholder": "98765 43210",
     "sendOtp": "إرسال رمز التحقق",
     "otpCode": "رمز التحقق",
-    "otpPlaceholder": "• • • • • •",
+    "otpPlaceholder": "أدخل 123456",
     "verifyAndLogin": "تحقق وسجّل الدخول",
     "changePhoneNumber": "تغيير رقم الهاتف"
   },
